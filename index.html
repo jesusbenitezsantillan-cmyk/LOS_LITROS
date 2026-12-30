@@ -296,7 +296,20 @@
 
             <!-- Customers Table -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
-                <h3 class="text-lg font-extrabold text-charcoal-900 mb-4">Lista de Clientes</h3>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <h3 class="text-lg font-extrabold text-charcoal-900">Lista de Clientes</h3>
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1 self-start sm:self-auto">
+                        <button data-admin-tab="active" class="admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-charcoal-900 shadow-sm transition">
+                            Activos (<span id="count-tab-active">0</span>)
+                        </button>
+                        <button data-admin-tab="disabled" class="admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-charcoal-900 transition">
+                            Inhabilitados (<span id="count-tab-disabled">0</span>)
+                        </button>
+                        <button data-admin-tab="blocked" class="admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-charcoal-900 transition">
+                            Bloqueados (<span id="count-tab-blocked">0</span>)
+                        </button>
+                    </div>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
@@ -391,6 +404,7 @@
         let allUsers = [];
         let tiers = [...DEFAULT_TIERS];
         let selectedCustomer = null;
+        let adminUsersTab = 'active';
         let qrCodeInstance = null;
         let html5QrCode = null;
         let isScannerRunning = false;
@@ -640,46 +654,73 @@
 
         function renderAdminView() {
             const totalPts = allUsers.reduce((sum, u) => sum + (u.points || 0), 0);
-            const restricted = allUsers.filter(u => u.status === 'blocked' || u.status === 'disabled').length;
+            const activeUsers = allUsers.filter(u => (u.status || 'active') === 'active');
+            const disabledUsers = allUsers.filter(u => u.status === 'disabled');
+            const blockedUsers = allUsers.filter(u => u.status === 'blocked');
+
             $('stat-users').textContent = allUsers.length;
             $('stat-points').textContent = totalPts;
-            $('stat-restricted').textContent = restricted;
+            $('stat-restricted').textContent = disabledUsers.length + blockedUsers.length;
 
-            const sorted = [...allUsers].sort((a, b) => (b.points || 0) - (a.points || 0));
+            $('count-tab-active').textContent = activeUsers.length;
+            $('count-tab-disabled').textContent = disabledUsers.length;
+            $('count-tab-blocked').textContent = blockedUsers.length;
+
+            document.querySelectorAll('.admin-users-tab').forEach(tabBtn => {
+                const isSelected = tabBtn.getAttribute('data-admin-tab') === adminUsersTab;
+                tabBtn.className = isSelected
+                    ? 'admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-charcoal-900 shadow-sm transition'
+                    : 'admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-charcoal-900 transition';
+            });
+
+            const filtered = (adminUsersTab === 'disabled' ? disabledUsers : adminUsersTab === 'blocked' ? blockedUsers : activeUsers)
+                .sort((a, b) => (b.points || 0) - (a.points || 0));
+
             const tbody = $('admin-users-tbody');
-            tbody.innerHTML = sorted.map(u => {
-                const status = u.status || 'active';
-                const statusBadge = status === 'blocked'
-                    ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700 uppercase">Bloqueada</span>`
-                    : status === 'disabled'
-                    ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 uppercase">Inhabilitada</span>`
-                    : '';
-                return `
-                <tr class="hover:bg-slate-50 transition ${status === 'blocked' ? 'bg-red-50/40' : ''}">
-                    <td class="py-3 pr-2">
-                        <p class="font-semibold text-charcoal-900 text-sm">${u.name || 'Sin nombre'}${statusBadge}</p>
-                        <p class="text-xs text-slate-400">${u.email || ''}</p>
-                    </td>
-                    <td class="py-3 text-right font-bold text-charcoal-900">${u.points || 0}</td>
-                    <td class="py-3 text-right pl-2">
-                        <div class="inline-flex items-center flex-wrap justify-end gap-1.5">
-                            <button data-select-uid="${u.uid}" class="select-customer-btn px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition">
-                                Puntos
-                            </button>
-                            ${u.uid !== currentUser?.uid ? `
-                                ${status !== 'active'
-                                    ? `<button data-status-uid="${u.uid}" data-new-status="active" class="status-customer-btn px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-semibold transition">Activar</button>`
-                                    : `<button data-status-uid="${u.uid}" data-new-status="disabled" title="Puede entrar pero su QR no funciona" class="status-customer-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Inhabilitar</button>`
-                                }
-                                ${status !== 'blocked'
-                                    ? `<button data-status-uid="${u.uid}" data-new-status="blocked" title="Solo verá pantalla de Tarjeta Bloqueada" class="status-customer-btn px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">Bloquear</button>`
-                                    : ''
-                                }
-                            ` : ''}
-                        </div>
-                    </td>
-                </tr>`;
-            }).join('');
+            if (filtered.length === 0) {
+                const emptyText = adminUsersTab === 'disabled'
+                    ? 'No hay clientes inhabilitados.'
+                    : adminUsersTab === 'blocked'
+                    ? 'No hay clientes bloqueados.'
+                    : 'No hay clientes activos.';
+                tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-xs text-slate-400">${emptyText}</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(u => {
+                    const status = u.status || 'active';
+                    const statusBadge = status === 'blocked'
+                        ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700 uppercase">Bloqueada</span>`
+                        : status === 'disabled'
+                        ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 uppercase">Inhabilitada</span>`
+                        : '';
+                    return `
+                    <tr class="hover:bg-slate-50 transition ${status === 'blocked' ? 'bg-red-50/40' : ''}">
+                        <td class="py-3 pr-2">
+                            <p class="font-semibold text-charcoal-900 text-sm">${u.name || 'Sin nombre'}${statusBadge}</p>
+                            <p class="text-xs text-slate-400">${u.email || ''}</p>
+                        </td>
+                        <td class="py-3 text-right font-bold text-charcoal-900">${u.points || 0}</td>
+                        <td class="py-3 text-right pl-2">
+                            <div class="inline-flex items-center flex-wrap justify-end gap-1.5">
+                                ${status === 'active' ? `
+                                    <button data-select-uid="${u.uid}" class="select-customer-btn px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition">
+                                        Puntos
+                                    </button>
+                                ` : ''}
+                                ${u.uid !== currentUser?.uid ? `
+                                    ${status !== 'active'
+                                        ? `<button data-status-uid="${u.uid}" data-new-status="active" class="status-customer-btn px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-semibold transition">Activar</button>`
+                                        : `<button data-status-uid="${u.uid}" data-new-status="disabled" title="Puede entrar pero su QR no funciona" class="status-customer-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Inhabilitar</button>`
+                                    }
+                                    ${status !== 'blocked'
+                                        ? `<button data-status-uid="${u.uid}" data-new-status="blocked" title="Solo verá pantalla de Tarjeta Bloqueada" class="status-customer-btn px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">Bloquear</button>`
+                                        : ''
+                                    }
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
 
             document.querySelectorAll('.select-customer-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -825,6 +866,13 @@
 
         $('btn-add-points').addEventListener('click', () => adjustSelectedCustomerPoints(1));
         $('btn-sub-points').addEventListener('click', () => adjustSelectedCustomerPoints(-1));
+
+        document.querySelectorAll('.admin-users-tab').forEach(tabBtn => {
+            tabBtn.addEventListener('click', () => {
+                adminUsersTab = tabBtn.getAttribute('data-admin-tab');
+                renderAdminView();
+            });
+        });
 
         $('btn-save-tiers').addEventListener('click', async () => {
             const updated = tiers.map((t, i) => ({
