@@ -3,389 +3,372 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Los Litros • Programa de Lealtad</title>
+    <title>Los Litros - Programa de Lealtad</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        charcoal: {
-                            800: '#27272e',
-                            900: '#18181c',
-                            950: '#111114'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Font: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fuente Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- QRCode.js -->
+    <!-- Generador de QR -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- HTML5 QR Code Scanner -->
+    <!-- Escáner de QR -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
-        @media print {
-            .no-print { display: none !important; }
-            body { background: white !important; }
+        .gradient-bar {
+            height: 4px;
+            background: linear-gradient(90deg, #84cc16, #eab308, #f97316, #ec4899, #8b5cf6);
+        }
+        .qr-disabled {
+            filter: blur(5px) grayscale(100%);
+            opacity: 0.4;
+            pointer-events: none;
         }
     </style>
 </head>
-<body class="bg-slate-50 text-charcoal-900 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- Top Brand Accent Bar -->
-    <div class="h-1.5 w-full bg-gradient-to-r from-lime-400 via-amber-400 to-rose-500"></div>
+    <!-- Barra decorativa superior -->
+    <div class="gradient-bar w-full"></div>
 
     <!-- Header -->
-    <header class="bg-charcoal-950 text-white shadow-md sticky top-0 z-30 no-print">
-        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow">
-                    <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="8" y="20" width="48" height="36" rx="6" stroke="#18181c" stroke-width="3.5" fill="#fff"/>
-                        <rect x="16" y="10" width="6" height="10" rx="2" fill="#84cc16"/>
-                        <rect x="25" y="10" width="6" height="10" rx="2" fill="#f59e0b"/>
-                        <rect x="34" y="10" width="6" height="10" rx="2" fill="#3b82f6"/>
-                        <rect x="43" y="10" width="6" height="10" rx="2" fill="#f43f5e"/>
-                        <text x="32" y="37" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="10" fill="#18181c">LOS</text>
-                        <text x="32" y="48" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="9.5" fill="#18181c">LITROS</text>
+    <header class="bg-slate-950 text-white px-4 py-3 shadow-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm overflow-hidden p-0.5 shrink-0">
+                    <!-- Logo Los Litros (SVG inline fiel a tu imagen original) -->
+                    <svg viewBox="0 0 120 112" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Los Litros">
+                        <rect x="0" y="0" width="120" height="112" rx="14" fill="#ffffff"/>
+                        <!-- Botella 1: Amarilla -->
+                        <g transform="translate(11,6)">
+                            <path d="M5,42 L10,27 L10,12 L20,12 L20,27 L25,42 Z" fill="#f5b700" stroke="#000000" stroke-width="3.2" stroke-linejoin="round"/>
+                            <rect x="7" y="4" width="16" height="8" rx="2" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                            <path d="M11,4 L11,8 M15,4 L15,8 M19,4 L19,8" stroke="#000000" stroke-width="2"/>
+                        </g>
+                        <!-- Botella 2: Verde -->
+                        <g transform="translate(36,6)">
+                            <path d="M5,42 L10,27 L10,12 L20,12 L20,27 L25,42 Z" fill="#009e4f" stroke="#000000" stroke-width="3.2" stroke-linejoin="round"/>
+                            <rect x="7" y="4" width="16" height="8" rx="2" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                            <path d="M11,4 L11,8 M15,4 L15,8 M19,4 L19,8" stroke="#000000" stroke-width="2"/>
+                        </g>
+                        <!-- Botella 3: Roja -->
+                        <g transform="translate(61,6)">
+                            <path d="M5,42 L10,27 L10,12 L20,12 L20,27 L25,42 Z" fill="#d91627" stroke="#000000" stroke-width="3.2" stroke-linejoin="round"/>
+                            <rect x="7" y="4" width="16" height="8" rx="2" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                            <path d="M11,4 L11,8 M15,4 L15,8 M19,4 L19,8" stroke="#000000" stroke-width="2"/>
+                        </g>
+                        <!-- Botella 4: Morada -->
+                        <g transform="translate(86,6)">
+                            <path d="M5,42 L10,27 L10,12 L20,12 L20,27 L25,42 Z" fill="#8e248d" stroke="#000000" stroke-width="3.2" stroke-linejoin="round"/>
+                            <rect x="7" y="4" width="16" height="8" rx="2" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+                            <path d="M11,4 L11,8 M15,4 L15,8 M19,4 L19,8" stroke="#000000" stroke-width="2"/>
+                        </g>
+                        <!-- Caja blanca inferior con borde negro -->
+                        <rect x="6" y="46" width="108" height="60" rx="8" fill="#ffffff" stroke="#000000" stroke-width="4.2"/>
+                        <text x="60" y="66" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="16" fill="#000000">LOS</text>
+                        <text x="60" y="88" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="23" fill="#000000">LITROS</text>
+                        <text x="60" y="99" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="6.4" letter-spacing="0.4" fill="#000000">PARADA ESTRATÉGICA</text>
                     </svg>
                 </div>
-                <div class="truncate">
-                    <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-tight truncate">Los Litros</h1>
-                    <p class="text-[11px] text-slate-400 truncate">Parada Estratégica • Tlalminulpa</p>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight">Los Litros</h1>
+                    <p class="text-xs text-slate-400">Parada Estratégica • Tlalminulpa</p>
                 </div>
             </div>
-
-            <!-- Header Actions (shown when logged in) -->
-            <div id="header-actions" class="hidden flex items-center gap-2 shrink-0">
-                <button id="btn-toggle-view" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 font-bold text-xs sm:text-sm transition shadow-sm">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span id="toggle-view-text">Panel Admin</span>
-                </button>
-                <button id="btn-logout" title="Cerrar sesión" class="p-2 rounded-xl bg-charcoal-800 hover:bg-red-600/90 text-slate-200 hover:text-white transition">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                </button>
-            </div>
+            <button id="header-logout-btn" class="hidden text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-xl flex items-center gap-2 transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Cerrar sesión</span>
+            </button>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Contenedor de Toasts (Notificaciones) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0"></div>
 
-        <!-- Toast Notification -->
-        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+    <!-- Vista: Cargando -->
+    <main id="view-loading" class="flex-1 flex flex-col items-center justify-center p-6">
+        <div class="w-10 h-10 border-4 border-slate-300 border-t-slate-900 rounded-full animate-spin mb-4"></div>
+        <p class="text-slate-600 font-medium">Cargando Los Litros...</p>
+    </main>
 
-        <!-- 0. LOADING VIEW -->
-        <section id="view-loading" class="flex flex-col items-center justify-center py-24 text-center">
-            <div class="w-10 h-10 border-4 border-slate-200 border-t-amber-500 rounded-full animate-spin mb-4"></div>
-            <p class="text-slate-500 font-medium text-sm">Cargando Los Litros...</p>
-        </section>
-
-        <!-- 1. AUTH VIEW -->
-        <section id="view-auth" class="hidden max-w-md mx-auto py-4">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8">
-                <div class="text-center mb-6">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tarjeta Digital
-                    </span>
-                    <h2 id="auth-title" class="text-2xl font-extrabold text-charcoal-900">Inicia Sesión</h2>
-                    <p id="auth-subtitle" class="text-sm text-slate-500 mt-1">Acumula puntos en cada visita y canjea premios.</p>
-                </div>
-
-                <!-- Mode Switch -->
-                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl mb-6">
-                    <button id="tab-login" class="py-2 rounded-xl text-sm font-bold bg-white text-charcoal-900 shadow-sm transition">Entrar</button>
-                    <button id="tab-register" class="py-2 rounded-xl text-sm font-bold text-slate-500 hover:text-charcoal-900 transition">Registrarme</button>
-                </div>
-
-                <form id="auth-form" class="space-y-4">
-                    <div id="field-name" class="hidden">
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Nombre completo</label>
-                        <input type="text" id="auth-name" placeholder="Ej. Juan Pérez" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Correo electrónico</label>
-                        <input type="email" id="auth-email" required placeholder="tu@correo.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Contraseña</label>
-                        <input type="password" id="auth-password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm">
-                    </div>
-                    <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-charcoal-950 hover:bg-charcoal-800 text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
-                        <span>Iniciar Sesión</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        <!-- 2. CUSTOMER VIEW -->
-        <section id="view-customer" class="hidden space-y-6">
-            <!-- Digital Loyalty Card -->
-            <div class="bg-gradient-to-br from-charcoal-950 via-charcoal-900 to-charcoal-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
-                <div class="absolute -right-12 -top-12 w-48 h-48 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
-                    <div class="space-y-3 flex-1">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
-                                Cliente Frecuente
-                            </span>
-                            <span id="cust-status-pill" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold uppercase"></span>
-                        </div>
-                        <div>
-                            <h2 id="cust-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight">—</h2>
-                            <p id="cust-email" class="text-slate-400 text-xs sm:text-sm">—</p>
-                        </div>
-                        <div class="pt-2">
-                            <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Tus puntos acumulados</p>
-                            <div class="flex items-baseline gap-2">
-                                <span id="cust-points" class="text-5xl sm:text-6xl font-extrabold text-amber-400 leading-none">0</span>
-                                <span class="text-slate-400 font-semibold text-sm">pts</span>
-                            </div>
-                        </div>
-                        <!-- Progress bar -->
-                        <div class="pt-1 max-w-sm">
-                            <div class="flex justify-between text-xs text-slate-300 mb-1.5">
-                                <span id="cust-next-label">Próximo nivel</span>
-                                <span id="cust-next-ratio" class="font-mono font-bold">0 / 0</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
-                                <div id="cust-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-lime-400 rounded-full transition-all duration-500" style="width: 0%"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- QR Code Box -->
-                    <div class="flex flex-col items-center bg-white p-4 rounded-2xl shadow-md self-center sm:self-auto shrink-0">
-                        <div id="qrcode-wrapper" class="relative">
-                            <div id="qrcode" class="w-40 h-40 flex items-center justify-center transition-all"></div>
-                            <div id="qrcode-disabled-overlay" class="hidden absolute inset-0 bg-white/90 rounded-lg flex flex-col items-center justify-center text-center p-2 border-2 border-dashed border-amber-400">
-                                <i data-lucide="ban" class="w-7 h-7 text-amber-600 mb-1"></i>
-                                <span class="text-[11px] font-extrabold text-charcoal-900 uppercase leading-tight">Código<br>Inhabilitado</span>
-                            </div>
-                        </div>
-                        <p id="cust-short-id" class="text-[10px] font-mono text-slate-500 mt-2.5 tracking-wider">ID: —</p>
-                    </div>
-                </div>
-
-                <!-- Banner cuando la tarjeta está inhabilitada -->
-                <div id="cust-disabled-banner" class="hidden mt-5 p-3.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-medium flex items-center gap-2.5 relative z-10 no-print">
-                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                    <span>Tu código QR está <strong>inhabilitado temporalmente</strong>. Puedes consultar tus puntos, pero no acumular ni canjear. Acude a barra para más información.</span>
-                </div>
-
-                <!-- Card Footer Actions -->
-                <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap gap-2 justify-end no-print relative z-10">
-                    <button id="btn-print-card" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
-                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir / Guardar
-                    </button>
-                </div>
+    <!-- Vista: Autenticación -->
+    <main id="view-auth" class="hidden flex-1 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-extrabold text-slate-900">Tarjeta de Lealtad</h2>
+                <p class="text-sm text-slate-500 mt-1">Acumula puntos en cada visita y canjea premios</p>
             </div>
 
-            <!-- Rewards / Tiers -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h3 class="text-lg font-extrabold text-charcoal-900">Niveles y Recompensas</h3>
-                        <p class="text-xs text-slate-500">Presenta tu código de canje en barra para reclamar tu premio.</p>
-                    </div>
-                </div>
-                <div id="customer-tiers-list" class="space-y-3"></div>
-            </div>
-        </section>
-
-        <!-- 2B. BLOCKED ACCOUNT VIEW ("Tarjeta Bloqueada") -->
-        <section id="view-blocked" class="hidden max-w-md mx-auto py-8">
-            <div class="bg-white rounded-3xl border border-red-200 shadow-lg p-7 sm:p-8 text-center space-y-5 relative overflow-hidden">
-                <div class="absolute top-0 left-0 right-0 h-1.5 bg-red-600"></div>
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-100 text-red-600 mx-auto">
-                    <i data-lucide="shield-alert" class="w-8 h-8"></i>
-                </div>
-                <div class="space-y-2">
-                    <h2 class="text-2xl font-extrabold text-charcoal-900">Tarjeta Bloqueada</h2>
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        Tu cuenta y tu código QR han sido bloqueados por el administrador.
-                    </p>
-                    <div class="bg-red-50 border border-red-100 rounded-2xl p-4 mt-3">
-                        <p class="text-xs font-bold text-red-700 uppercase tracking-wider">¿Cómo resolverlo?</p>
-                        <p class="text-sm text-charcoal-900 font-medium mt-1">
-                            Acude directamente a tu sucursal <strong>Los Litros (Tlalminulpa)</strong> con tu nombre o correo registrado para revisar tu situación.
-                        </p>
-                    </div>
-                </div>
-                <p id="blocked-user-email" class="text-xs font-mono text-slate-400">—</p>
-            </div>
-        </section>
-
-        <!-- 3. ADMIN VIEW -->
-        <section id="view-admin" class="hidden space-y-6">
-            <!-- Admin Stats -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-                    <p class="text-xs text-slate-500 font-semibold uppercase">Clientes</p>
-                    <p id="stat-users" class="text-2xl font-extrabold text-charcoal-900 mt-1">0</p>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-                    <p class="text-xs text-slate-500 font-semibold uppercase">Puntos totales</p>
-                    <p id="stat-points" class="text-2xl font-extrabold text-amber-500 mt-1">0</p>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm col-span-2 sm:col-span-1">
-                    <p class="text-xs text-slate-500 font-semibold uppercase">Bloqueadas / Inhab.</p>
-                    <p id="stat-restricted" class="text-2xl font-extrabold text-red-500 mt-1">0</p>
-                </div>
+            <!-- Tabs Login / Registro -->
+            <div class="flex bg-slate-100 p-1 rounded-xl mb-6">
+                <button id="tab-login" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow-sm text-slate-900 transition">Iniciar sesión</button>
+                <button id="tab-register" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition">Crear cuenta</button>
             </div>
 
-            <!-- Scanner & Search -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h3 class="text-lg font-extrabold text-charcoal-900">Escanear o Buscar Cliente</h3>
-                        <p class="text-xs text-slate-500">Suma o resta puntos al instante en barra.</p>
-                    </div>
-                    <button id="btn-toggle-scanner" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-charcoal-950 hover:bg-charcoal-800 text-white text-xs font-bold transition shadow-sm">
-                        <i data-lucide="camera" class="w-4 h-4"></i>
-                        <span id="scanner-btn-text">Abrir Cámara QR</span>
-                    </button>
+            <form id="auth-form" class="space-y-4">
+                <div id="auth-name-group" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo</label>
+                    <input type="text" id="auth-name" placeholder="Ej. Juan Pérez" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm">
                 </div>
-
-                <div id="scanner-container" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-black">
-                    <div id="qr-reader" class="w-full"></div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico</label>
+                    <input type="email" id="auth-email" required placeholder="tu@correo.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm">
                 </div>
-
-                <div class="flex gap-2">
-                    <input type="text" id="admin-search-input" placeholder="Buscar por nombre, correo o ID..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm">
-                    <button id="btn-admin-search" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-charcoal-900 font-bold text-sm transition">
-                        Buscar
-                    </button>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
+                    <input type="password" id="auth-password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm">
                 </div>
-
-                <!-- Selected Customer Box -->
-                <div id="selected-customer-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <p class="text-xs font-bold text-amber-700 uppercase tracking-wider">Cliente seleccionado</p>
-                            <h4 id="sel-cust-name" class="text-base font-extrabold text-charcoal-900">—</h4>
-                            <p id="sel-cust-email" class="text-xs text-slate-500">—</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-xs text-slate-500">Puntos actuales</p>
-                            <p id="sel-cust-points" class="text-2xl font-extrabold text-charcoal-900">0</p>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-amber-200/70">
-                        <input type="number" id="points-delta-input" value="1" min="1" class="w-20 px-3 py-2 rounded-xl border border-amber-300 bg-white text-center font-bold text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <button id="btn-add-points" class="flex-1 min-w-[120px] py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition shadow-sm">
-                            + Sumar Puntos
-                        </button>
-                        <button id="btn-sub-points" class="flex-1 min-w-[120px] py-2 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm transition shadow-sm">
-                            - Restar Puntos
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Customers Table -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <h3 class="text-lg font-extrabold text-charcoal-900">Lista de Clientes</h3>
-                    <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1 self-start sm:self-auto">
-                        <button data-admin-tab="active" class="admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-charcoal-900 shadow-sm transition">
-                            Activos (<span id="count-tab-active">0</span>)
-                        </button>
-                        <button data-admin-tab="disabled" class="admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-charcoal-900 transition">
-                            Inhabilitados (<span id="count-tab-disabled">0</span>)
-                        </button>
-                        <button data-admin-tab="blocked" class="admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-charcoal-900 transition">
-                            Bloqueados (<span id="count-tab-blocked">0</span>)
-                        </button>
-                    </div>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
-                                <th class="pb-3 pr-2">Cliente</th>
-                                <th class="pb-3 text-right">Puntos</th>
-                                <th class="pb-3 text-right pl-2">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-users-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Edit Tiers / Objectives -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-lg font-extrabold text-charcoal-900">Configurar Niveles y Objetivos</h3>
-                        <p class="text-xs text-slate-500">Edita los puntos necesarios y el beneficio de cada nivel.</p>
-                    </div>
-                    <button id="btn-save-tiers" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 font-bold text-xs sm:text-sm transition shadow-sm shrink-0">
-                        Guardar Objetivos
-                    </button>
-                </div>
-                <div id="admin-tiers-editor" class="space-y-3"></div>
-            </div>
-
-            <!-- Recent Redemptions Notification Panel -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-lg font-extrabold text-charcoal-900 flex items-center gap-2">
-                            <span>Canjes Recientes</span>
-                            <span id="pending-redeems-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold">0</span>
-                        </h3>
-                        <p class="text-xs text-slate-500">Notificaciones en tiempo real de premios canjeados por tus clientes.</p>
-                    </div>
-                </div>
-                <div id="admin-redemptions-list" class="space-y-2.5"></div>
-            </div>
-        </section>
-
-        <!-- Modal: Confirmación de Canje -->
-        <div id="modal-redeem" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-            <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
-                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
-                    <i data-lucide="gift" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-xl font-extrabold text-charcoal-900">¡Código de Canje!</h3>
-                <p id="redeem-tier-desc" class="text-sm text-slate-600">Muestra este código en barra para recibir tu premio.</p>
-                <div class="bg-slate-100 rounded-2xl py-4 px-3 space-y-2">
-                    <p id="redeem-code-display" class="text-3xl font-mono font-extrabold tracking-widest text-charcoal-900">LIT-0000</p>
-                    <p id="redeem-product-display" class="text-xs font-bold text-amber-700 bg-amber-100/80 border border-amber-200 rounded-lg py-1.5 px-2.5 inline-block">—</p>
-                </div>
-                <button id="btn-close-redeem-modal" class="w-full py-3 rounded-xl bg-charcoal-950 hover:bg-charcoal-800 text-white font-bold text-sm transition">
-                    Listo, cerrar
+                <button type="submit" id="auth-submit-btn" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl transition shadow-md">
+                    Entrar
                 </button>
-            </div>
+            </form>
         </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="py-5 text-center text-xs text-slate-400 no-print">
-        © <span id="footer-year"></span> Los Litros • Tlalminulpa
-    </footer>
+    <!-- Vista: Cliente -->
+    <main id="view-customer" class="hidden flex-1 max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-6">
+        <!-- Tarjeta Principal -->
+        <div class="bg-slate-950 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Cliente Frecuente</p>
+                    <h2 id="cust-name" class="text-2xl font-bold mt-1">—</h2>
+                    <p id="cust-email" class="text-xs text-slate-400">—</p>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-5 py-3 text-center">
+                    <p class="text-xs text-slate-400">Tus puntos</p>
+                    <p id="cust-points" class="text-3xl font-extrabold text-amber-400">0</p>
+                </div>
+            </div>
 
-    <!-- App Logic (Firebase + Local Fallback) -->
+            <!-- Barra de progreso -->
+            <div class="mt-6">
+                <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+                    <span id="cust-next-reward-label">Siguiente premio: —</span>
+                    <span id="cust-progress-text">0 / 0 pts</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
+                    <div id="cust-progress-bar" class="bg-gradient-to-r from-lime-400 via-amber-400 to-pink-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Código QR del Cliente -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center">
+            <h3 class="font-bold text-slate-900 mb-1">Tu Código QR</h3>
+            <p class="text-xs text-slate-500 mb-4">Muéstralo en barra para sumar puntos en cada compra</p>
+
+            <div class="relative inline-block p-3 bg-white border-2 border-slate-200 rounded-2xl">
+                <div id="cust-qrcode" class="flex items-center justify-center"></div>
+                <div id="cust-qr-disabled-overlay" class="hidden absolute inset-0 flex items-center justify-center bg-white/80 rounded-2xl p-2">
+                    <span class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">Código Inhabilitado</span>
+                </div>
+            </div>
+
+            <p class="text-xs font-mono text-slate-500 mt-3">ID: <span id="cust-uid">—</span></p>
+
+            <div id="cust-disabled-banner" class="hidden mt-4 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl p-3">
+                Tu código QR está <strong>inhabilitado temporalmente</strong>. Puedes consultar tus puntos, pero no acumular ni canjear. Acude a barra para más información.
+            </div>
+        </div>
+
+        <!-- Premios y Niveles -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <i data-lucide="gift" class="w-5 h-5 text-pink-500"></i>
+                Premios Disponibles
+            </h3>
+            <div id="cust-tiers-list" class="space-y-3"></div>
+        </div>
+    </main>
+
+    <!-- Vista: Tarjeta Bloqueada -->
+    <main id="view-blocked" class="hidden flex-1 flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-3xl shadow-xl border border-red-200 p-8 text-center">
+            <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="shield-ban" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Tarjeta Bloqueada</h2>
+            <p class="text-sm text-slate-600 mb-4">
+                Tu cuenta y tu código QR han sido bloqueados por el administrador.
+            </p>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm text-slate-700">
+                <p class="font-semibold mb-1">¿Cómo resolverlo?</p>
+                <p>Acude directamente a tu sucursal <strong>Los Litros (Tlalminulpa)</strong> con tu nombre o correo registrado para revisar tu situación.</p>
+            </div>
+            <p id="blocked-email" class="text-xs text-slate-400 mt-4 font-mono">—</p>
+        </div>
+    </main>
+
+    <!-- Vista: Administrador -->
+    <main id="view-admin" class="hidden flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6">
+        <!-- Resumen / Encabezado -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Panel de Administrador</h2>
+                <p class="text-sm text-slate-500">Gestiona clientes, puntos, objetivos y canjes en tiempo real</p>
+            </div>
+            <div class="flex gap-2">
+                <div class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-center shadow-sm">
+                    <p class="text-[11px] text-slate-500 font-semibold uppercase">Clientes</p>
+                    <p id="admin-stat-users" class="text-lg font-extrabold text-slate-900">0</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-center shadow-sm">
+                    <p class="text-[11px] text-slate-500 font-semibold uppercase">Pendientes</p>
+                    <p id="admin-stat-pending" class="text-lg font-extrabold text-rose-600">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fila 1: Escáner + Sumar/Restar puntos -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Escáner QR -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <i data-lucide="qr-code" class="w-5 h-5 text-slate-700"></i>
+                    Escanear Tarjeta de Cliente
+                </h3>
+                <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-100 mb-3"></div>
+                <div class="flex gap-2">
+                    <button id="btn-toggle-scanner" class="flex-1 bg-slate-950 hover:bg-slate-800 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+                        Activar Cámara
+                    </button>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">O buscar manualmente por correo / nombre / ID</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="admin-search-input" placeholder="Buscar cliente..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <button id="btn-admin-search" class="bg-slate-200 hover:bg-slate-300 text-slate-900 text-sm font-semibold px-4 py-2 rounded-xl transition">Buscar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control de Puntos del Cliente Seleccionado -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="coins" class="w-5 h-5 text-amber-500"></i>
+                        Sumar o Restar Puntos
+                    </h3>
+                    <div id="selected-user-card" class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4">
+                        <p class="text-sm text-slate-500 text-center">Escanea un QR o selecciona un cliente de la lista</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Cantidad de puntos</label>
+                        <input type="number" id="admin-points-amount" value="10" min="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-add-points" disabled class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 text-sm">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Sumar Puntos
+                        </button>
+                        <button id="btn-subtract-points" disabled class="bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 text-sm">
+                            <i data-lucide="minus-circle" class="w-4 h-4"></i> Restar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canjes Recientes (Notificaciones para Barra) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="bell-ring" class="w-5 h-5 text-rose-500"></i>
+                    Canjes Recientes
+                </h3>
+                <span id="redemptions-badge" class="hidden bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">0 pendientes</span>
+            </div>
+            <div id="admin-redemptions-list" class="space-y-2 max-h-72 overflow-y-auto">
+                <p class="text-sm text-slate-400 text-center py-4">No hay canjes registrados aún.</p>
+            </div>
+        </div>
+
+        <!-- Lista de Clientes con 3 Pestañas -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-slate-700"></i>
+                    Lista de Clientes
+                </h3>
+                <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                    <button id="tab-users-active" class="px-3 py-1.5 rounded-lg bg-white shadow-sm text-slate-900 transition">
+                        Activos (<span id="count-active">0</span>)
+                    </button>
+                    <button id="tab-users-disabled" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition">
+                        Inhabilitados (<span id="count-disabled">0</span>)
+                    </button>
+                    <button id="tab-users-blocked" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition">
+                        Bloqueados (<span id="count-blocked">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                            <th class="py-2.5 px-2">Cliente</th>
+                            <th class="py-2.5 px-2">Puntos</th>
+                            <th class="py-2.5 px-2">Estado</th>
+                            <th class="py-2.5 px-2 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Configurar Niveles y Objetivos -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="target" class="w-5 h-5 text-indigo-600"></i>
+                        Configurar Niveles y Objetivos
+                    </h3>
+                    <p class="text-xs text-slate-500">Los cambios se actualizan al instante para todos los clientes</p>
+                </div>
+                <button id="btn-save-tiers" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm">
+                    Guardar Objetivos
+                </button>
+            </div>
+            <div id="admin-tiers-editor" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+    </main>
+
+    <!-- Modal: Código de Canje -->
+    <div id="modal-redeem" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">¡Premio Canjeado!</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Muestra este código en barra para recibir tu producto:</p>
+
+            <div class="bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl p-4 mb-3">
+                <p id="redeem-code-display" class="text-3xl font-black tracking-widest text-slate-900 font-mono">LIT-0000</p>
+            </div>
+            <p class="text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 mb-5">
+                Producto: <span id="redeem-product-display">—</span>
+            </p>
+
+            <button id="btn-close-redeem-modal" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl transition">
+                Listo, cerrar
+            </button>
+        </div>
+    </div>
+
+    <!-- Script Principal con Firebase -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // ============================================================
-        // CONFIGURACIÓN DE FIREBASE
-        // ============================================================
+        // Configuración real de Firebase (los-litros-4fdb9)
         const firebaseConfig = {
             apiKey: "AIzaSyAZAGiLM8o4vTnmh70WI8fuR7MAiezHjP4",
             authDomain: "los-litros-4fdb9.firebaseapp.com",
@@ -395,784 +378,593 @@
             appId: "1:703002514343:web:d4ccbb602bd7bb85485c82",
             measurementId: "G-MXLKBE6ZN9"
         };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
         const appId = 'los-litros-tlalminulpa';
 
-        const DEFAULT_TIERS = [
-            { id: 't1', level: 1, name: 'Bronce', points: 5, benefit: 'Topping o escarchado extra gratis' },
-            { id: 't2', level: 2, name: 'Plata', points: 10, benefit: '50% de descuento en tu próximo litro' },
-            { id: 't3', level: 3, name: 'Oro', points: 15, benefit: '¡1 Litro clásico totalmente GRATIS!' }
-        ];
-
-        const LS_USERS_KEY = 'los_litros_users_v1';
-        const LS_TIERS_KEY = 'los_litros_tiers_v1';
-        const LS_REDEEMS_KEY = 'los_litros_redemptions_v1';
-
-        let app = null, auth = null, db = null;
-        let useLocalFallback = false;
-        let USERS_COL = null, TIERS_DOC = null, REDEEMS_COL = null;
-
+        // Estado global
         let currentUser = null;
-        let currentUserProfile = null;
-        let isOwnerOrAdmin = false;
-        let activeView = 'loading';
-        let authMode = 'login';
-
+        let currentProfile = null;
+        let isRegisterMode = false;
         let allUsers = [];
         let allRedemptions = [];
-        let tiers = [...DEFAULT_TIERS];
-        let selectedCustomer = null;
-        let adminUsersTab = 'active';
-        let qrCodeInstance = null;
+        let selectedUser = null;
+        let currentUserTab = 'active'; // active | disabled | blocked
         let html5QrCode = null;
         let isScannerRunning = false;
         let unsubUsers = null, unsubTiers = null, unsubRedemptions = null;
         let initialRedemptionsLoaded = false;
+
+        let tiers = [
+            { id: 't1', name: 'Nivel Bronce', points: 50, reward: 'Topping o escarchado gratis' },
+            { id: 't2', name: 'Nivel Plata', points: 100, reward: '1 Litro clásico gratis' },
+            { id: 't3', name: 'Nivel Oro', points: 200, reward: '2 Litros especiales + botana' }
+        ];
+
+        // Atajo DOM
+        const $ = (id) => document.getElementById(id);
+
         function showToast(message, type = 'info') {
             const colors = {
                 success: 'bg-emerald-600 text-white',
-                error: 'bg-red-600 text-white',
-                info: 'bg-charcoal-950 text-white'
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-900 text-white'
             };
             const el = document.createElement('div');
-            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold transition-all ${colors[type] || colors.info}`;
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all duration-300`;
             el.textContent = message;
             $('toast-container').appendChild(el);
-            setTimeout(() => el.remove(), 3800);
-        }
-
-        function getLocalArray(key) {
-            try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
-        }
-        function setLocalArray(key, arr) {
-            localStorage.setItem(key, JSON.stringify(arr));
-        }
-
-        // Init Firebase safely
-        try {
-            if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes('REEMPLAZA')) {
-                useLocalFallback = true;
-            } else {
-                app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-                USERS_COL = collection(db, 'artifacts', appId, 'public', 'data', 'users');
-                TIERS_DOC = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'tiers');
-                REDEEMS_COL = collection(db, 'artifacts', appId, 'public', 'data', 'redemptions');
-            }
-        } catch (err) {
-            console.warn('Usando modo local:', err);
-            useLocalFallback = true;
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
         }
 
         function switchView(viewName) {
-            activeView = viewName;
-            $('view-loading').classList.add('hidden');
-            $('view-auth').classList.add('hidden');
-            $('view-customer').classList.add('hidden');
-            $('view-blocked').classList.add('hidden');
-            $('view-admin').classList.add('hidden');
+            ['view-loading', 'view-auth', 'view-customer', 'view-blocked', 'view-admin'].forEach(v => {
+                $(v).classList.add('hidden');
+            });
+            $(`view-${viewName}`).classList.remove('hidden');
 
             if (viewName !== 'admin' && isScannerRunning) stopScanner();
-
-            if (viewName === 'auth') {
-                $('view-auth').classList.remove('hidden');
-                $('header-actions').classList.add('hidden');
-            } else if (viewName === 'blocked') {
-                $('view-blocked').classList.remove('hidden');
-                $('header-actions').classList.remove('hidden');
-                $('blocked-user-email').textContent = currentUserProfile?.email || '';
-            } else if (viewName === 'customer') {
-                $('view-customer').classList.remove('hidden');
-                $('header-actions').classList.remove('hidden');
-                $('toggle-view-text').textContent = 'Panel Admin';
-                renderCustomerView();
-            } else if (viewName === 'admin') {
-                $('view-admin').classList.remove('hidden');
-                $('header-actions').classList.remove('hidden');
-                $('toggle-view-text').textContent = 'Mi Tarjeta';
-                renderAdminView();
+            if (viewName === 'auth' || viewName === 'loading') {
+                $('header-logout-btn').classList.add('hidden');
+            } else {
+                $('header-logout-btn').classList.remove('hidden');
             }
-
-            updateAdminButtonVisibility();
             if (window.lucide) lucide.createIcons();
         }
 
-        function updateAdminButtonVisibility() {
-            const btn = $('btn-toggle-view');
-            if (isOwnerOrAdmin) {
-                btn.classList.remove('hidden');
-                btn.classList.add('inline-flex');
-            } else {
-                btn.classList.add('hidden');
-                btn.classList.remove('inline-flex');
-            }
-        }
+        // Rutas de Firestore
+        const usersCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'users');
+        const userDoc = (uid) => doc(db, 'artifacts', appId, 'public', 'data', 'users', uid);
+        const configDoc = () => doc(db, 'artifacts', appId, 'public', 'data', 'config', 'tiers');
+        const redemptionsCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'redemptions');
+        const redemptionDoc = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'redemptions', id);
 
-        function setActiveSessionUser(profile) {
-            currentUser = { uid: profile.uid, email: profile.email };
-            currentUserProfile = profile;
-            isOwnerOrAdmin = profile.role === 'admin' || profile.role === 'owner';
-            localStorage.setItem('los_litros_session_uid', profile.uid);
-            startDataListeners();
-            if (profile.status === 'blocked' && !isOwnerOrAdmin) {
-                switchView('blocked');
-            } else {
-                switchView('customer');
-            }
-        }
-
-        function loadFromLocalFallback() {
-            allUsers = getLocalArray(LS_USERS_KEY);
-            allRedemptions = getLocalArray(LS_REDEEMS_KEY);
-            try {
-                const savedTiers = JSON.parse(localStorage.getItem(LS_TIERS_KEY));
-                tiers = Array.isArray(savedTiers) && savedTiers.length ? savedTiers : [...DEFAULT_TIERS];
-            } catch {
-                tiers = [...DEFAULT_TIERS];
-            }
-            const mine = allUsers.find(u => u.uid === currentUser?.uid);
-            if (mine) {
-                currentUserProfile = mine;
-                isOwnerOrAdmin = mine.role === 'admin' || mine.role === 'owner';
-            }
-            if (currentUserProfile?.status === 'blocked' && !isOwnerOrAdmin) {
-                switchView('blocked');
-            } else if (activeView === 'blocked') {
-                switchView('customer');
-            } else {
-                if (activeView === 'customer') renderCustomerView();
-                if (activeView === 'admin') renderAdminView();
-            }
-            updateAdminButtonVisibility();
-        }
-
-        function startDataListeners() {
-            if (useLocalFallback || !db) {
-                loadFromLocalFallback();
-                return;
-            }
-            if (unsubUsers) unsubUsers();
-            if (unsubTiers) unsubTiers();
-            if (unsubRedemptions) unsubRedemptions();
-
-            unsubUsers = onSnapshot(USERS_COL, (snapshot) => {
-                allUsers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                const mine = allUsers.find(u => u.uid === currentUser?.uid || u.id === currentUser?.uid);
-                if (mine) {
-                    currentUserProfile = mine;
-                    isOwnerOrAdmin = mine.role === 'admin' || mine.role === 'owner';
-                }
-                if (currentUserProfile?.status === 'blocked' && !isOwnerOrAdmin) {
-                    switchView('blocked');
-                } else if (activeView === 'blocked') {
-                    switchView('customer');
-                } else {
-                    if (activeView === 'customer') renderCustomerView();
-                    if (activeView === 'admin') renderAdminView();
-                }
-                updateAdminButtonVisibility();
-            }, (err) => console.error('Error usuarios:', err));
-
-            unsubTiers = onSnapshot(TIERS_DOC, (snap) => {
-                if (snap.exists() && Array.isArray(snap.data().items)) {
-                    tiers = snap.data().items;
-                } else {
-                    tiers = [...DEFAULT_TIERS];
-                }
-                if (activeView === 'customer') renderCustomerView();
-                if (activeView === 'admin') renderAdminView();
-            }, (err) => console.error('Error objetivos:', err));
-
-            unsubRedemptions = onSnapshot(REDEEMS_COL, (snapshot) => {
-                const prevCount = allRedemptions.length;
-                allRedemptions = snapshot.docs
-                    .map(d => ({ id: d.id, ...d.data() }))
-                    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-
-                if (initialRedemptionsLoaded && isOwnerOrAdmin && allRedemptions.length > prevCount) {
-                    const newest = allRedemptions[0];
-                    if (newest && newest.status === 'pending') {
-                        showToast(`🔔 ¡Nuevo canje! ${newest.userName} canjeó: ${newest.benefit} (${newest.code})`, 'success');
-                    }
-                }
-                initialRedemptionsLoaded = true;
-                if (activeView === 'admin') renderAdminView();
-            }, (err) => console.error('Error canjes:', err));
-        }
-
-        function renderCustomerView() {
-            if (!currentUserProfile) return;
-            const pts = currentUserProfile.points || 0;
-            const isDisabled = currentUserProfile.status === 'disabled';
-
-            $('cust-name').textContent = currentUserProfile.name || 'Cliente';
-            $('cust-email').textContent = currentUserProfile.email || '';
-            $('cust-points').textContent = pts;
-            $('cust-short-id').textContent = `ID: ${(currentUserProfile.uid || '').slice(0, 8).toUpperCase()}`;
-
-            const statusPill = $('cust-status-pill');
-            if (isDisabled) {
-                statusPill.textContent = 'QR Inhabilitado';
-                statusPill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30';
-            } else {
-                statusPill.className = 'hidden';
-            }
-
-            const sortedTiers = [...tiers].sort((a, b) => a.points - b.points);
-            const nextTier = sortedTiers.find(t => pts < t.points) || sortedTiers[sortedTiers.length - 1];
-            const targetPts = nextTier ? nextTier.points : 10;
-            const pct = Math.min(100, Math.round((pts / targetPts) * 100));
-            $('cust-next-label').textContent = nextTier ? `Próximo: ${nextTier.name}` : '¡Nivel máximo!';
-            $('cust-next-ratio').textContent = `${pts} / ${targetPts}`;
-            $('cust-progress-bar').style.width = `${pct}%`;
-
-            // QR Code
-            const qrContainer = $('qrcode');
-            if (!qrCodeInstance) {
-                qrContainer.innerHTML = '';
-                qrCodeInstance = new QRCode(qrContainer, {
-                    text: currentUserProfile.uid,
-                    width: 152,
-                    height: 152,
-                    colorDark: '#141418',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            } else if (qrContainer.dataset.uid !== currentUserProfile.uid) {
-                qrCodeInstance.clear();
-                qrCodeInstance.makeCode(currentUserProfile.uid);
-            }
-            qrContainer.dataset.uid = currentUserProfile.uid;
-            qrContainer.classList.toggle('opacity-20', isDisabled);
-            qrContainer.classList.toggle('blur-[2px]', isDisabled);
-            $('qrcode-disabled-overlay').classList.toggle('hidden', !isDisabled);
-            $('cust-disabled-banner').classList.toggle('hidden', !isDisabled);
-
-            // Tiers
-            $('customer-tiers-list').innerHTML = sortedTiers.map(t => {
-                const unlocked = pts >= t.points;
-                return `
-                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${unlocked ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-100'}">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs ${unlocked ? 'bg-amber-500 text-charcoal-950' : 'bg-slate-200 text-slate-500'}">
-                                N${t.level}
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-charcoal-900">${t.name} • ${t.points} pts</p>
-                                <p class="text-xs text-slate-500">${t.benefit}</p>
-                            </div>
-                        </div>
-                        ${unlocked && !isDisabled
-                            ? `<button data-redeem-tier="${t.id}" class="redeem-tier-btn text-xs font-bold px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 shadow-sm transition shrink-0">Canjear</button>`
-                            : unlocked && isDisabled
-                            ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 bg-amber-100 text-amber-800">Inhabilitada</span>`
-                            : `<span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 bg-slate-200 text-slate-600">Pendiente</span>`
-                        }
-                    </div>
-                `;
-            }).join('');
-
-            document.querySelectorAll('.redeem-tier-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const tierId = btn.getAttribute('data-redeem-tier');
-                    const tier = tiers.find(t => t.id === tierId);
-                    if (!tier || !currentUserProfile) return;
-
-                    const currentPts = currentUserProfile.points || 0;
-                    if (currentPts < tier.points) {
-                        showToast('No tienes suficientes puntos para este canje.', 'error');
-                        return;
-                    }
-
-                    const newPoints = Math.max(0, currentPts - tier.points);
-                    const rand = Math.floor(1000 + Math.random() * 9000);
-                    const redeemCode = `LIT-${rand}`;
-                    const redemptionRecord = {
-                        id: redeemCode + '_' + Date.now(),
-                        code: redeemCode,
-                        uid: currentUserProfile.uid,
-                        userName: currentUserProfile.name || 'Cliente',
-                        userEmail: currentUserProfile.email || '',
-                        tierName: tier.name,
-                        benefit: tier.benefit,
-                        pointsCost: tier.points,
-                        status: 'pending',
-                        createdAt: new Date().toISOString()
-                    };
-
-                    try {
-                        if (useLocalFallback || !db) {
-                            const localUsers = getLocalArray(LS_USERS_KEY);
-                            const idx = localUsers.findIndex(u => u.uid === currentUserProfile.uid);
-                            if (idx !== -1) {
-                                localUsers[idx].points = newPoints;
-                                setLocalArray(LS_USERS_KEY, localUsers);
-                            }
-                            const localRedeems = getLocalArray(LS_REDEEMS_KEY);
-                            localRedeems.unshift(redemptionRecord);
-                            setLocalArray(LS_REDEEMS_KEY, localRedeems);
-                            allRedemptions = localRedeems;
-                            currentUserProfile.points = newPoints;
-                            renderCustomerView();
-                        } else {
-                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUserProfile.uid), {
-                                points: newPoints
-                            });
-                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'redemptions', redemptionRecord.id), redemptionRecord);
-                            currentUserProfile.points = newPoints;
-                        }
-
-                        $('redeem-code-display').textContent = redeemCode;
-                        $('redeem-product-display').textContent = `Producto: ${tier.benefit}`;
-                        $('redeem-tier-desc').textContent = `Se descontaron ${tier.points} pts. Muestra este código en barra y el administrador ya fue notificado.`;
-                        $('modal-redeem').classList.remove('hidden');
-                        showToast(`Canje exitoso. Te quedan ${newPoints} pts.`, 'success');
-                    } catch (err) {
-                        console.error(err);
-                        showToast('No se pudo procesar el canje. Intenta de nuevo.', 'error');
-                    }
-                });
-            });
-
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function renderAdminView() {
-            const totalPts = allUsers.reduce((sum, u) => sum + (u.points || 0), 0);
-            const activeUsers = allUsers.filter(u => (u.status || 'active') === 'active');
-            const disabledUsers = allUsers.filter(u => u.status === 'disabled');
-            const blockedUsers = allUsers.filter(u => u.status === 'blocked');
-
-            $('stat-users').textContent = allUsers.length;
-            $('stat-points').textContent = totalPts;
-            $('stat-restricted').textContent = disabledUsers.length + blockedUsers.length;
-
-            $('count-tab-active').textContent = activeUsers.length;
-            $('count-tab-disabled').textContent = disabledUsers.length;
-            $('count-tab-blocked').textContent = blockedUsers.length;
-
-            document.querySelectorAll('.admin-users-tab').forEach(tabBtn => {
-                const isSelected = tabBtn.getAttribute('data-admin-tab') === adminUsersTab;
-                tabBtn.className = isSelected
-                    ? 'admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-charcoal-900 shadow-sm transition'
-                    : 'admin-users-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-charcoal-900 transition';
-            });
-
-            const filtered = (adminUsersTab === 'disabled' ? disabledUsers : adminUsersTab === 'blocked' ? blockedUsers : activeUsers)
-                .sort((a, b) => (b.points || 0) - (a.points || 0));
-
-            const tbody = $('admin-users-tbody');
-            if (filtered.length === 0) {
-                const emptyText = adminUsersTab === 'disabled'
-                    ? 'No hay clientes inhabilitados.'
-                    : adminUsersTab === 'blocked'
-                    ? 'No hay clientes bloqueados.'
-                    : 'No hay clientes activos.';
-                tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-xs text-slate-400">${emptyText}</td></tr>`;
-            } else {
-                tbody.innerHTML = filtered.map(u => {
-                    const status = u.status || 'active';
-                    const statusBadge = status === 'blocked'
-                        ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700 uppercase">Bloqueada</span>`
-                        : status === 'disabled'
-                        ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 uppercase">Inhabilitada</span>`
-                        : '';
-                    return `
-                    <tr class="hover:bg-slate-50 transition ${status === 'blocked' ? 'bg-red-50/40' : ''}">
-                        <td class="py-3 pr-2">
-                            <p class="font-semibold text-charcoal-900 text-sm">${u.name || 'Sin nombre'}${statusBadge}</p>
-                            <p class="text-xs text-slate-400">${u.email || ''}</p>
-                        </td>
-                        <td class="py-3 text-right font-bold text-charcoal-900">${u.points || 0}</td>
-                        <td class="py-3 text-right pl-2">
-                            <div class="inline-flex items-center flex-wrap justify-end gap-1.5">
-                                ${status === 'active' ? `
-                                    <button data-select-uid="${u.uid}" class="select-customer-btn px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition">
-                                        Puntos
-                                    </button>
-                                ` : ''}
-                                ${u.uid !== currentUser?.uid ? `
-                                    ${status !== 'active'
-                                        ? `<button data-status-uid="${u.uid}" data-new-status="active" class="status-customer-btn px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-semibold transition">Activar</button>`
-                                        : `<button data-status-uid="${u.uid}" data-new-status="disabled" title="Puede entrar pero su QR no funciona" class="status-customer-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Inhabilitar</button>`
-                                    }
-                                    ${status !== 'blocked'
-                                        ? `<button data-status-uid="${u.uid}" data-new-status="blocked" title="Solo verá pantalla de Tarjeta Bloqueada" class="status-customer-btn px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">Bloquear</button>`
-                                        : ''
-                                    }
-                                ` : ''}
-                            </div>
-                        </td>
-                    </tr>`;
-                }).join('');
-            }
-
-            document.querySelectorAll('.select-customer-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const user = allUsers.find(u => u.uid === btn.getAttribute('data-select-uid'));
-                    if (user) selectCustomerForPoints(user);
-                });
-            });
-
-            document.querySelectorAll('.status-customer-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    await updateCustomerStatus(btn.getAttribute('data-status-uid'), btn.getAttribute('data-new-status'));
-                });
-            });
-
-            // Tiers editor
-            $('admin-tiers-editor').innerHTML = tiers.map((t, i) => `
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <input type="text" data-tier-idx="${i}" data-field="name" value="${t.name}" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-200 text-xs font-bold bg-white" placeholder="Nivel">
-                    <input type="number" data-tier-idx="${i}" data-field="points" value="${t.points}" min="1" class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-bold bg-white" placeholder="Pts">
-                    <input type="text" data-tier-idx="${i}" data-field="benefit" value="${t.benefit}" class="sm:col-span-7 px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="Beneficio">
-                </div>
-            `).join('');
-
-            // Redemptions list
-            const pendingCount = allRedemptions.filter(r => r.status === 'pending').length;
-            const badge = $('pending-redeems-badge');
-            if (pendingCount > 0) {
-                badge.textContent = pendingCount;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-
-            const redeemListEl = $('admin-redemptions-list');
-            if (allRedemptions.length === 0) {
-                redeemListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Aún no hay canjes registrados.</p>`;
-            } else {
-                redeemListEl.innerHTML = allRedemptions.slice(0, 20).map(r => {
-                    const isPending = r.status === 'pending';
-                    const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-                    return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl border ${isPending ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-200'}">
-                        <div class="space-y-0.5">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-mono font-extrabold text-sm text-charcoal-900">${r.code}</span>
-                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${isPending ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
-                                    ${isPending ? 'Pendiente de entrega' : 'Entregado'}
-                                </span>
-                                <span class="text-[11px] text-slate-400">${dateStr}</span>
-                            </div>
-                            <p class="text-xs font-bold text-charcoal-900">${r.userName} <span class="font-normal text-slate-500">(${r.pointsCost} pts • ${r.tierName})</span></p>
-                            <p class="text-xs text-amber-800 font-semibold">Producto: ${r.benefit}</p>
-                        </div>
-                        ${isPending ? `
-                            <button data-deliver-id="${r.id}" class="mark-delivered-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm shrink-0">
-                                Marcar Entregado
-                            </button>
-                        ` : ''}
-                    </div>`;
-                }).join('');
-
-                document.querySelectorAll('.mark-delivered-btn').forEach(btn => {
-                    btn.addEventListener('click', async () => {
-                        const rId = btn.getAttribute('data-deliver-id');
-                        try {
-                            if (useLocalFallback || !db) {
-                                const localRedeems = getLocalArray(LS_REDEEMS_KEY);
-                                const idx = localRedeems.findIndex(r => r.id === rId);
-                                if (idx !== -1) {
-                                    localRedeems[idx].status = 'delivered';
-                                    setLocalArray(LS_REDEEMS_KEY, localRedeems);
-                                }
-                                allRedemptions = localRedeems;
-                                renderAdminView();
-                            } else {
-                                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'redemptions', rId), {
-                                    status: 'delivered'
-                                });
-                            }
-                            showToast('Canje marcado como entregado.', 'success');
-                        } catch (err) {
-                            console.error(err);
-                            showToast('No se pudo actualizar el canje.', 'error');
-                        }
-                    });
-                });
-            }
-
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function selectCustomerForPoints(user) {
-            if (user.status === 'blocked') {
-                showToast(`La cuenta de ${user.name || 'este cliente'} está BLOQUEADA. Reactívala para sumar puntos.`, 'error');
-                return;
-            }
-            if (user.status === 'disabled') {
-                showToast(`La tarjeta de ${user.name || 'este cliente'} está INHABILITADA. Su código QR no está activo.`, 'error');
-                return;
-            }
-            selectedCustomer = user;
-            $('sel-cust-name').textContent = user.name || 'Cliente';
-            $('sel-cust-email').textContent = user.email || '';
-            $('sel-cust-points').textContent = user.points || 0;
-            $('selected-customer-box').classList.remove('hidden');
-            $('selected-customer-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-
-        async function updateCustomerStatus(uid, newStatus) {
-            const labels = {
-                active: 'Tarjeta reactivada correctamente.',
-                disabled: 'Tarjeta inhabilitada: el cliente puede entrar pero su QR ya no funciona.',
-                blocked: 'Cuenta bloqueada: al cliente solo le aparecerá la pantalla de Tarjeta Bloqueada.'
-            };
-            try {
-                if (useLocalFallback || !db) {
-                    const localUsers = getLocalArray(LS_USERS_KEY);
-                    const idx = localUsers.findIndex(u => u.uid === uid);
-                    if (idx !== -1) {
-                        localUsers[idx].status = newStatus;
-                        setLocalArray(LS_USERS_KEY, localUsers);
-                    }
-                    loadFromLocalFallback();
-                } else {
-                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', uid), { status: newStatus });
-                }
-                showToast(labels[newStatus] || 'Estado actualizado.', newStatus === 'active' ? 'success' : 'info');
-            } catch (err) {
-                console.error(err);
-                showToast('No se pudo actualizar el estado de la tarjeta.', 'error');
-            }
-        }
-
-        async function adjustSelectedCustomerPoints(sign) {
-            if (!selectedCustomer) return;
-            const delta = Math.max(1, parseInt($('points-delta-input').value, 10) || 1);
-            const newPoints = Math.max(0, (selectedCustomer.points || 0) + sign * delta);
-            try {
-                if (useLocalFallback || !db) {
-                    const localUsers = getLocalArray(LS_USERS_KEY);
-                    const idx = localUsers.findIndex(u => u.uid === selectedCustomer.uid);
-                    if (idx !== -1) {
-                        localUsers[idx].points = newPoints;
-                        setLocalArray(LS_USERS_KEY, localUsers);
-                    }
-                    loadFromLocalFallback();
-                } else {
-                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', selectedCustomer.uid), { points: newPoints });
-                }
-                selectedCustomer.points = newPoints;
-                $('sel-cust-points').textContent = newPoints;
-                showToast(`Puntos actualizados: ${newPoints} pts`, 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('Error al actualizar puntos.', 'error');
-            }
-        }
-
-        // QR Scanner
-        async function stopScanner() {
-            if (html5QrCode && isScannerRunning) {
-                try { await html5QrCode.stop(); } catch {}
-                isScannerRunning = false;
-            }
-            $('scanner-container').classList.add('hidden');
-            $('scanner-btn-text').textContent = 'Abrir Cámara QR';
-        }
-
-        $('btn-toggle-scanner').addEventListener('click', async () => {
-            if (isScannerRunning) return stopScanner();
-            $('scanner-container').classList.remove('hidden');
-            $('scanner-btn-text').textContent = 'Cerrar Cámara';
-            html5QrCode = new Html5Qrcode('qr-reader');
-            try {
-                isScannerRunning = true;
-                await html5QrCode.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, (decodedText) => {
-                    const found = allUsers.find(u => u.uid === decodedText.trim());
-                    if (found) {
-                        stopScanner();
-                        selectCustomerForPoints(found);
-                    } else {
-                        showToast('Código QR no encontrado.', 'error');
-                    }
-                });
-            } catch (err) {
-                isScannerRunning = false;
-                $('scanner-container').classList.add('hidden');
-                $('scanner-btn-text').textContent = 'Abrir Cámara QR';
-                showToast('No se pudo acceder a la cámara.', 'error');
-            }
-        });
-
-        // Search
-        $('btn-admin-search').addEventListener('click', () => {
-            const q = $('admin-search-input').value.trim().toLowerCase();
-            if (!q) return;
-            const found = allUsers.find(u =>
-                (u.name || '').toLowerCase().includes(q) ||
-                (u.email || '').toLowerCase().includes(q) ||
-                (u.uid || '').toLowerCase().includes(q)
-            );
-            if (!found) {
-                showToast('No se encontró ningún cliente con ese dato.', 'error');
-                return;
-            }
-            selectCustomerForPoints(found);
-        });
-
-        $('btn-add-points').addEventListener('click', () => adjustSelectedCustomerPoints(1));
-        $('btn-sub-points').addEventListener('click', () => adjustSelectedCustomerPoints(-1));
-
-        document.querySelectorAll('.admin-users-tab').forEach(tabBtn => {
-            tabBtn.addEventListener('click', () => {
-                adminUsersTab = tabBtn.getAttribute('data-admin-tab');
-                renderAdminView();
-            });
-        });
-
-        $('btn-save-tiers').addEventListener('click', async () => {
-            const updated = tiers.map((t, i) => ({
-                ...t,
-                name: document.querySelector(`[data-tier-idx="${i}"][data-field="name"]`)?.value.trim() || t.name,
-                points: Math.max(1, parseInt(document.querySelector(`[data-tier-idx="${i}"][data-field="points"]`)?.value, 10) || t.points),
-                benefit: document.querySelector(`[data-tier-idx="${i}"][data-field="benefit"]`)?.value.trim() || t.benefit
-            }));
-            try {
-                if (useLocalFallback || !db) {
-                    localStorage.setItem(LS_TIERS_KEY, JSON.stringify(updated));
-                    tiers = updated;
-                    renderAdminView();
-                } else {
-                    await setDoc(TIERS_DOC, { items: updated });
-                }
-                showToast('Objetivos guardados correctamente.', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('No se pudieron guardar los objetivos.', 'error');
-            }
-        });
-
-        // UI Event Listeners
+        // Tabs de Auth
         $('tab-login').addEventListener('click', () => {
-            authMode = 'login';
-            $('auth-title').textContent = 'Inicia Sesión';
-            $('auth-submit-btn').querySelector('span').textContent = 'Iniciar Sesión';
-            $('field-name').classList.add('hidden');
-            $('tab-login').className = 'py-2 rounded-xl text-sm font-bold bg-white text-charcoal-900 shadow-sm transition';
-            $('tab-register').className = 'py-2 rounded-xl text-sm font-bold text-slate-500 hover:text-charcoal-900 transition';
+            isRegisterMode = false;
+            $('tab-login').className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow-sm text-slate-900 transition';
+            $('tab-register').className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition';
+            $('auth-name-group').classList.add('hidden');
+            $('auth-submit-btn').textContent = 'Entrar';
         });
 
         $('tab-register').addEventListener('click', () => {
-            authMode = 'register';
-            $('auth-title').textContent = 'Crear Cuenta';
-            $('auth-submit-btn').querySelector('span').textContent = 'Registrarme';
-            $('field-name').classList.remove('hidden');
-            $('tab-register').className = 'py-2 rounded-xl text-sm font-bold bg-white text-charcoal-900 shadow-sm transition';
-            $('tab-login').className = 'py-2 rounded-xl text-sm font-bold text-slate-500 hover:text-charcoal-900 transition';
+            isRegisterMode = true;
+            $('tab-register').className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow-sm text-slate-900 transition';
+            $('tab-login').className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition';
+            $('auth-name-group').classList.remove('hidden');
+            $('auth-submit-btn').textContent = 'Crear mi tarjeta';
         });
 
+        // Enviar Auth
         $('auth-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const email = $('auth-email').value.trim().toLowerCase();
+            const email = $('auth-email').value.trim();
             const password = $('auth-password').value;
-            const name = $('auth-name').value.trim();
-
-            if (useLocalFallback || !auth) {
-                const localUsers = getLocalArray(LS_USERS_KEY);
-                if (authMode === 'register') {
-                    if (localUsers.some(u => u.email === email)) {
-                        showToast('Ese correo ya está registrado.', 'error');
-                        return;
-                    }
-                    const newProfile = {
-                        uid: 'local_' + Date.now(),
-                        name: name || email.split('@')[0],
-                        email,
-                        password,
-                        points: 0,
-                        role: localUsers.length === 0 ? 'admin' : 'cliente',
-                        status: 'active'
-                    };
-                    localUsers.push(newProfile);
-                    setLocalArray(LS_USERS_KEY, localUsers);
-                    setActiveSessionUser(newProfile);
-                    showToast('¡Cuenta creada con éxito!', 'success');
-                } else {
-                    const found = localUsers.find(u => u.email === email && u.password === password);
-                    if (!found) {
-                        showToast('Correo o contraseña incorrectos.', 'error');
-                        return;
-                    }
-                    setActiveSessionUser(found);
-                }
-                return;
-            }
+            const name = $('auth-name').value.trim() || email.split('@')[0];
+            $('auth-submit-btn').disabled = true;
 
             try {
-                if (authMode === 'register') {
+                if (isRegisterMode) {
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    const newProfile = {
+                    await setDoc(userDoc(cred.user.uid), {
                         uid: cred.user.uid,
-                        name: name || email.split('@')[0],
+                        name,
                         email,
                         points: 0,
                         role: 'cliente',
                         status: 'active',
                         createdAt: new Date().toISOString()
-                    };
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', cred.user.uid), newProfile);
-                    setActiveSessionUser(newProfile);
+                    });
                     showToast('¡Cuenta creada con éxito!', 'success');
                 } else {
-                    const cred = await signInWithEmailAndPassword(auth, email, password);
-                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', cred.user.uid));
-                    if (snap.exists()) {
-                        setActiveSessionUser(snap.data());
-                    } else {
-                        const fallbackProfile = {
-                            uid: cred.user.uid,
-                            name: email.split('@')[0],
-                            email,
-                            points: 0,
-                            role: 'cliente',
-                            status: 'active'
-                        };
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', cred.user.uid), fallbackProfile);
-                        setActiveSessionUser(fallbackProfile);
-                    }
+                    await signInWithEmailAndPassword(auth, email, password);
                 }
             } catch (err) {
                 console.error(err);
-                showToast(err.message || 'Error de autenticación.', 'error');
+                showToast('Error: verifica tu correo y contraseña.', 'error');
+            } finally {
+                $('auth-submit-btn').disabled = false;
             }
         });
 
-        $('btn-toggle-view').addEventListener('click', () => {
-            switchView(activeView === 'admin' ? 'customer' : 'admin');
+        // Cerrar sesión
+        $('header-logout-btn').addEventListener('click', async () => {
+            if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+            if (unsubTiers) { unsubTiers(); unsubTiers = null; }
+            if (unsubRedemptions) { unsubRedemptions(); unsubRedemptions = null; }
+            await signOut(auth);
         });
 
-        $('btn-logout').addEventListener('click', async () => {
-            localStorage.removeItem('los_litros_session_uid');
-            if (auth && !useLocalFallback) await signOut(auth);
-            currentUser = null;
-            currentUserProfile = null;
-            isOwnerOrAdmin = false;
-            switchView('auth');
+        // Escuchar estado de autenticación
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                currentUser = null;
+                currentProfile = null;
+                switchView('auth');
+                return;
+            }
+
+            currentUser = user;
+            try {
+                const ref = userDoc(user.uid);
+                let snap = await getDoc(ref);
+                if (!snap.exists()) {
+                    const newProfile = {
+                        uid: user.uid,
+                        name: user.email.split('@')[0],
+                        email: user.email,
+                        points: 0,
+                        role: 'cliente',
+                        status: 'active',
+                        createdAt: new Date().toISOString()
+                    };
+                    await setDoc(ref, newProfile);
+                    currentProfile = newProfile;
+                } else {
+                    currentProfile = snap.data();
+                }
+
+                listenTiers();
+
+                if (currentProfile.role === 'admin') {
+                    switchView('admin');
+                    listenAdminData();
+                } else if (currentProfile.status === 'blocked') {
+                    $('blocked-email').textContent = currentProfile.email;
+                    switchView('blocked');
+                } else {
+                    switchView('customer');
+                    renderCustomer(currentProfile);
+                    // Escuchar cambios en tiempo real del perfil propio
+                    onSnapshot(ref, (docSnap) => {
+                        if (!docSnap.exists()) return;
+                        currentProfile = docSnap.data();
+                        if (currentProfile.status === 'blocked') {
+                            $('blocked-email').textContent = currentProfile.email;
+                            switchView('blocked');
+                        } else if (currentProfile.role !== 'admin') {
+                            switchView('customer');
+                            renderCustomer(currentProfile);
+                        }
+                    }, (err) => console.error(err));
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error al cargar perfil.', 'error');
+                switchView('auth');
+            }
         });
 
-        $('btn-print-card').addEventListener('click', () => window.print());
-        $('btn-close-redeem-modal').addEventListener('click', () => $('modal-redeem').classList.add('hidden'));
-        $('footer-year').textContent = new Date().getFullYear();
+        // Escuchar niveles/objetivos en vivo
+        function listenTiers() {
+            if (unsubTiers) unsubTiers();
+            unsubTiers = onSnapshot(configDoc(), (snap) => {
+                if (snap.exists() && Array.isArray(snap.data().list)) {
+                    tiers = snap.data().list;
+                }
+                if (currentProfile && currentProfile.role !== 'admin') renderCustomer(currentProfile);
+                if (currentProfile && currentProfile.role === 'admin') renderAdminTiersEditor();
+            }, (err) => console.error(err));
+        }
 
-        // Boot
-        if (useLocalFallback || !auth) {
-            const savedUid = localStorage.getItem('los_litros_session_uid');
-            const localUsers = getLocalArray(LS_USERS_KEY);
-            const found = savedUid ? localUsers.find(u => u.uid === savedUid) : null;
-            if (found) setActiveSessionUser(found);
-            else switchView('auth');
-        } else {
-            onAuthStateChanged(auth, async (user) => {
-                if (!user) return switchView('auth');
-                const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid));
-                if (snap.exists()) setActiveSessionUser(snap.data());
-                else switchView('auth');
+        // Renderizar Vista Cliente
+        function renderCustomer(profile) {
+            const pts = Number(profile.points || 0);
+            const isDisabled = profile.status === 'disabled';
+
+            $('cust-name').textContent = profile.name || 'Cliente';
+            $('cust-email').textContent = profile.email || '';
+            $('cust-points').textContent = pts;
+            $('cust-uid').textContent = profile.uid;
+
+            const sortedTiers = [...tiers].sort((a, b) => a.points - b.points);
+            const nextTier = sortedTiers.find(t => pts < t.points) || sortedTiers[sortedTiers.length - 1];
+            if (nextTier) {
+                const pct = Math.min(100, Math.round((pts / nextTier.points) * 100));
+                $('cust-next-reward-label').textContent = `Siguiente: ${nextTier.name}`;
+                $('cust-progress-text').textContent = `${pts} / ${nextTier.points} pts`;
+                $('cust-progress-bar').style.width = `${pct}%`;
+            }
+
+            // QR
+            const qrContainer = $('cust-qrcode');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, { text: profile.uid, width: 170, height: 170 });
+
+            if (isDisabled) {
+                qrContainer.classList.add('qr-disabled');
+                $('cust-qr-disabled-overlay').classList.remove('hidden');
+                $('cust-disabled-banner').classList.remove('hidden');
+            } else {
+                qrContainer.classList.remove('qr-disabled');
+                $('cust-qr-disabled-overlay').classList.add('hidden');
+                $('cust-disabled-banner').classList.add('hidden');
+            }
+
+            // Lista de premios
+            const listEl = $('cust-tiers-list');
+            listEl.innerHTML = '';
+            sortedTiers.forEach(tier => {
+                const canRedeem = !isDisabled && pts >= tier.points;
+                const card = document.createElement('div');
+                card.className = 'flex items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50';
+                card.innerHTML = `
+                    <div>
+                        <p class="font-bold text-slate-900 text-sm">${tier.name} <span class="text-xs font-semibold text-amber-600 ml-1">(${tier.points} pts)</span></p>
+                        <p class="text-xs text-slate-600 mt-0.5">${tier.reward}</p>
+                    </div>
+                    <button ${canRedeem ? '' : 'disabled'} class="px-4 py-2 rounded-xl text-xs font-bold transition ${canRedeem ? 'bg-slate-950 hover:bg-slate-800 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                        ${isDisabled ? 'Inhabilitado' : (canRedeem ? 'Canjear' : `Faltan ${tier.points - pts}`)}
+                    </button>
+                `;
+                if (canRedeem) {
+                    card.querySelector('button').addEventListener('click', () => redeemTier(tier));
+                }
+                listEl.appendChild(card);
             });
         }
+
+        // Canjear Premio (descuenta puntos + registra notificación en Firestore)
+        async function redeemTier(tier) {
+            if (!currentProfile || currentProfile.status !== 'active') return;
+            const currentPts = Number(currentProfile.points || 0);
+            if (currentPts < tier.points) {
+                showToast('No tienes suficientes puntos.', 'warning');
+                return;
+            }
+
+            const code = 'LIT-' + Math.floor(1000 + Math.random() * 9000);
+            const newPts = currentPts - tier.points;
+
+            try {
+                await updateDoc(userDoc(currentProfile.uid), { points: newPts });
+                await addDoc(redemptionsCol(), {
+                    code,
+                    uid: currentProfile.uid,
+                    userName: currentProfile.name,
+                    userEmail: currentProfile.email,
+                    tierName: tier.name,
+                    reward: tier.reward,
+                    pointsUsed: tier.points,
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                });
+
+                $('redeem-code-display').textContent = code;
+                $('redeem-product-display').textContent = `${tier.name} — ${tier.reward}`;
+                $('modal-redeem').classList.remove('hidden');
+                showToast('¡Puntos descontados y premio canjeado!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo completar el canje.', 'error');
+            }
+        }
+
+        $('btn-close-redeem-modal').addEventListener('click', () => {
+            $('modal-redeem').classList.add('hidden');
+        });
+
+        // Escuchar datos del Admin en tiempo real
+        function listenAdminData() {
+            if (unsubUsers) unsubUsers();
+            unsubUsers = onSnapshot(usersCol(), (snap) => {
+                allUsers = [];
+                snap.forEach(d => allUsers.push(d.data()));
+                $('admin-stat-users').textContent = allUsers.length;
+                if (selectedUser) {
+                    const updated = allUsers.find(u => u.uid === selectedUser.uid);
+                    if (updated) selectUser(updated);
+                }
+                renderAdminUsers();
+            }, (err) => console.error(err));
+
+            if (unsubRedemptions) unsubRedemptions();
+            initialRedemptionsLoaded = false;
+            unsubRedemptions = onSnapshot(redemptionsCol(), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+                if (initialRedemptionsLoaded && list.length > allRedemptions.length) {
+                    const newest = list[0];
+                    showToast(`Nuevo canje: ${newest.userName} (${newest.code})`, 'info');
+                }
+                initialRedemptionsLoaded = true;
+                allRedemptions = list;
+                renderAdminRedemptions();
+            }, (err) => console.error(err));
+        }
+
+        // Tabs de Clientes en Admin
+        function setUsersTab(tab) {
+            currentUserTab = tab;
+            ['active', 'disabled', 'blocked'].forEach(t => {
+                const btn = $(`tab-users-${t}`);
+                btn.className = t === tab
+                    ? 'px-3 py-1.5 rounded-lg bg-white shadow-sm text-slate-900 transition'
+                    : 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 transition';
+            });
+            renderAdminUsers();
+        }
+        $('tab-users-active').addEventListener('click', () => setUsersTab('active'));
+        $('tab-users-disabled').addEventListener('click', () => setUsersTab('disabled'));
+        $('tab-users-blocked').addEventListener('click', () => setUsersTab('blocked'));
+
+        function renderAdminUsers() {
+            const active = allUsers.filter(u => (u.status || 'active') === 'active');
+            const disabled = allUsers.filter(u => u.status === 'disabled');
+            const blocked = allUsers.filter(u => u.status === 'blocked');
+
+            $('count-active').textContent = active.length;
+            $('count-disabled').textContent = disabled.length;
+            $('count-blocked').textContent = blocked.length;
+
+            const filtered = currentUserTab === 'active' ? active : (currentUserTab === 'disabled' ? disabled : blocked);
+            const tbody = $('admin-users-tbody');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400 text-xs">No hay clientes en esta pestaña.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(u => {
+                const st = u.status || 'active';
+                const badge = st === 'active'
+                    ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Activo</span>'
+                    : st === 'disabled'
+                        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Inhabilitado</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">Bloqueado</span>';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-2 cursor-pointer" data-action="select">
+                        <p class="font-semibold text-slate-900">${u.name || 'Sin nombre'}</p>
+                        <p class="text-xs text-slate-500">${u.email}</p>
+                    </td>
+                    <td class="py-3 px-2 font-extrabold text-amber-600">${u.points || 0}</td>
+                    <td class="py-3 px-2">${badge}</td>
+                    <td class="py-3 px-2 text-right space-x-1 whitespace-nowrap">
+                        <button data-action="select" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg font-semibold">Puntos</button>
+                        ${st !== 'active' ? `<button data-status="active" class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2.5 py-1 rounded-lg font-semibold">Activar</button>` : ''}
+                        ${st !== 'disabled' ? `<button data-status="disabled" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 px-2.5 py-1 rounded-lg font-semibold">Inhabilitar</button>` : ''}
+                        ${st !== 'blocked' ? `<button data-status="blocked" class="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-2.5 py-1 rounded-lg font-semibold">Bloquear</button>` : ''}
+                    </td>
+                `;
+
+                tr.querySelectorAll('[data-action="select"]').forEach(el => {
+                    el.addEventListener('click', () => selectUser(u));
+                });
+                tr.querySelectorAll('[data-status]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const newStatus = btn.getAttribute('data-status');
+                        try {
+                            await updateDoc(userDoc(u.uid), { status: newStatus });
+                            showToast(`Estado actualizado a ${newStatus === 'active' ? 'Activo' : newStatus === 'disabled' ? 'Inhabilitado' : 'Bloqueado'}.`, 'success');
+                        } catch (err) {
+                            console.error(err);
+                            showToast('Error al cambiar estado.', 'error');
+                        }
+                    });
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function selectUser(u) {
+            selectedUser = u;
+            const st = u.status || 'active';
+            $('selected-user-card').innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-slate-900">${u.name || 'Cliente'}</p>
+                        <p class="text-xs text-slate-500">${u.email}</p>
+                        <p class="text-[11px] font-semibold mt-1 ${st === 'active' ? 'text-emerald-600' : 'text-red-600'}">
+                            Estado: ${st === 'active' ? 'Activo' : st === 'disabled' ? 'QR Inhabilitado' : 'Cuenta Bloqueada'}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] text-slate-500">Puntos</p>
+                        <p class="text-2xl font-extrabold text-amber-500">${u.points || 0}</p>
+                    </div>
+                </div>
+            `;
+            $('btn-add-points').disabled = st !== 'active';
+            $('btn-subtract-points').disabled = false;
+        }
+
+        // Buscar cliente manual
+        $('btn-admin-search').addEventListener('click', () => {
+            const q = $('admin-search-input').value.trim().toLowerCase();
+            if (!q) return;
+            const found = allUsers.find(u =>
+                (u.uid || '').toLowerCase() === q ||
+                (u.email || '').toLowerCase().includes(q) ||
+                (u.name || '').toLowerCase().includes(q)
+            );
+            if (!found) {
+                showToast('Cliente no encontrado.', 'warning');
+                return;
+            }
+            selectUser(found);
+            showToast(`Cliente seleccionado: ${found.name}`, 'success');
+        });
+
+        // Sumar / Restar puntos
+        $('btn-add-points').addEventListener('click', async () => {
+            if (!selectedUser) return;
+            const amt = parseInt($('admin-points-amount').value, 10) || 0;
+            if (amt <= 0) return;
+            try {
+                await updateDoc(userDoc(selectedUser.uid), { points: (Number(selectedUser.points) || 0) + amt });
+                showToast(`+${amt} puntos sumados a ${selectedUser.name}`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al sumar puntos.', 'error');
+            }
+        });
+
+        $('btn-subtract-points').addEventListener('click', async () => {
+            if (!selectedUser) return;
+            const amt = parseInt($('admin-points-amount').value, 10) || 0;
+            if (amt <= 0) return;
+            const newPts = Math.max(0, (Number(selectedUser.points) || 0) - amt);
+            try {
+                await updateDoc(userDoc(selectedUser.uid), { points: newPts });
+                showToast(`-${amt} puntos restados a ${selectedUser.name}`, 'warning');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al restar puntos.', 'error');
+            }
+        });
+
+        // Renderizar Canjes Recientes
+        function renderAdminRedemptions() {
+            const pendingCount = allRedemptions.filter(r => r.status === 'pending').length;
+            $('admin-stat-pending').textContent = pendingCount;
+            const badge = $('redemptions-badge');
+            if (pendingCount > 0) {
+                badge.textContent = `${pendingCount} pendiente${pendingCount > 1 ? 's' : ''}`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const list = $('admin-redemptions-list');
+            if (allRedemptions.length === 0) {
+                list.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">No hay canjes registrados aún.</p>`;
+                return;
+            }
+            list.innerHTML = '';
+            allRedemptions.forEach(r => {
+                const isPending = r.status === 'pending';
+                const row = document.createElement('div');
+                row.className = `flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${isPending ? 'bg-rose-50/60 border-rose-200' : 'bg-slate-50 border-slate-200'}`;
+                row.innerHTML = `
+                    <div>
+                        <p class="text-sm font-bold text-slate-900">
+                            <span class="font-mono text-indigo-700">${r.code}</span> • ${r.userName}
+                        </p>
+                        <p class="text-xs text-slate-700"><strong>Producto:</strong> ${r.tierName} — ${r.reward}</p>
+                        <p class="text-[11px] text-slate-400">${r.createdAt ? new Date(r.createdAt).toLocaleString('es-MX') : ''}</p>
+                    </div>
+                    <div>
+                        ${isPending
+                            ? `<button class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">Marcar Entregado</button>`
+                            : `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">Entregado</span>`}
+                    </div>
+                `;
+                if (isPending) {
+                    row.querySelector('button').addEventListener('click', async () => {
+                        try {
+                            await updateDoc(redemptionDoc(r.id), { status: 'delivered' });
+                            showToast(`Canje ${r.code} marcado como entregado.`, 'success');
+                        } catch (err) {
+                            console.error(err);
+                            showToast('Error al actualizar canje.', 'error');
+                        }
+                    });
+                }
+                list.appendChild(row);
+            });
+        }
+
+        // Editor de Niveles y Objetivos
+        function renderAdminTiersEditor() {
+            const container = $('admin-tiers-editor');
+            container.innerHTML = '';
+            tiers.forEach((tier, i) => {
+                const div = document.createElement('div');
+                div.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2';
+                div.innerHTML = `
+                    <input type="text" data-idx="${i}" data-field="name" value="${tier.name}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold" placeholder="Nombre del nivel">
+                    <input type="number" data-idx="${i}" data-field="points" value="${tier.points}" min="1" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" placeholder="Puntos necesarios">
+                    <input type="text" data-idx="${i}" data-field="reward" value="${tier.reward}" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" placeholder="Descripción del premio">
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        $('btn-save-tiers').addEventListener('click', async () => {
+            const updated = tiers.map(t => ({ ...t }));
+            document.querySelectorAll('#admin-tiers-editor input').forEach(inp => {
+                const idx = parseInt(inp.getAttribute('data-idx'), 10);
+                const field = inp.getAttribute('data-field');
+                updated[idx][field] = field === 'points' ? (parseInt(inp.value, 10) || 1) : inp.value.trim();
+            });
+            try {
+                await setDoc(configDoc(), { list: updated });
+                tiers = updated;
+                showToast('Objetivos guardados en tiempo real.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Error al guardar objetivos.', 'error');
+            }
+        });
+
+        // Escáner QR con Cámara
+        async function stopScanner() {
+            if (html5QrCode && isScannerRunning) {
+                try { await html5QrCode.stop(); } catch (_) {}
+                isScannerRunning = false;
+                $('btn-toggle-scanner').textContent = 'Activar Cámara';
+            }
+        }
+
+        $('btn-toggle-scanner').addEventListener('click', async () => {
+            if (isScannerRunning) {
+                await stopScanner();
+                return;
+            }
+            try {
+                html5QrCode = new Html5Qrcode('qr-reader');
+                await html5QrCode.start(
+                    { facingMode: 'environment' },
+                    { fps: 10, qrbox: { width: 220, height: 220 } },
+                    (decodedText) => {
+                        const found = allUsers.find(u => u.uid === decodedText.trim());
+                        if (found) {
+                            selectUser(found);
+                            showToast(`Tarjeta escaneada: ${found.name}`, 'success');
+                        } else {
+                            showToast('Código QR no encontrado.', 'warning');
+                        }
+                    },
+                    () => {}
+                );
+                isScannerRunning = true;
+                $('btn-toggle-scanner').textContent = 'Detener Cámara';
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo activar la cámara.', 'error');
+            }
+        });
     </script>
 </body>
 </html>
