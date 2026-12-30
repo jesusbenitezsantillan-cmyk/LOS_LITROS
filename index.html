@@ -337,6 +337,20 @@
                 </div>
                 <div id="admin-tiers-editor" class="space-y-3"></div>
             </div>
+
+            <!-- Recent Redemptions Notification Panel -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-charcoal-900 flex items-center gap-2">
+                            <span>Canjes Recientes</span>
+                            <span id="pending-redeems-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold">0</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Notificaciones en tiempo real de premios canjeados por tus clientes.</p>
+                    </div>
+                </div>
+                <div id="admin-redemptions-list" class="space-y-2.5"></div>
+            </div>
         </section>
 
         <!-- Modal: Confirmación de Canje -->
@@ -347,8 +361,9 @@
                 </div>
                 <h3 class="text-xl font-extrabold text-charcoal-900">¡Código de Canje!</h3>
                 <p id="redeem-tier-desc" class="text-sm text-slate-600">Muestra este código en barra para recibir tu premio.</p>
-                <div class="bg-slate-100 rounded-2xl py-4 px-3">
+                <div class="bg-slate-100 rounded-2xl py-4 px-3 space-y-2">
                     <p id="redeem-code-display" class="text-3xl font-mono font-extrabold tracking-widest text-charcoal-900">LIT-0000</p>
+                    <p id="redeem-product-display" class="text-xs font-bold text-amber-700 bg-amber-100/80 border border-amber-200 rounded-lg py-1.5 px-2.5 inline-block">—</p>
                 </div>
                 <button id="btn-close-redeem-modal" class="w-full py-3 rounded-xl bg-charcoal-950 hover:bg-charcoal-800 text-white font-bold text-sm transition">
                     Listo, cerrar
@@ -390,10 +405,11 @@
 
         const LS_USERS_KEY = 'los_litros_users_v1';
         const LS_TIERS_KEY = 'los_litros_tiers_v1';
+        const LS_REDEEMS_KEY = 'los_litros_redemptions_v1';
 
         let app = null, auth = null, db = null;
         let useLocalFallback = false;
-        let USERS_COL = null, TIERS_DOC = null;
+        let USERS_COL = null, TIERS_DOC = null, REDEEMS_COL = null;
 
         let currentUser = null;
         let currentUserProfile = null;
@@ -402,16 +418,15 @@
         let authMode = 'login';
 
         let allUsers = [];
+        let allRedemptions = [];
         let tiers = [...DEFAULT_TIERS];
         let selectedCustomer = null;
         let adminUsersTab = 'active';
         let qrCodeInstance = null;
         let html5QrCode = null;
         let isScannerRunning = false;
-        let unsubUsers = null, unsubTiers = null;
-
-        const $ = (id) => document.getElementById(id);
-
+        let unsubUsers = null, unsubTiers = null, unsubRedemptions = null;
+        let initialRedemptionsLoaded = false;
         function showToast(message, type = 'info') {
             const colors = {
                 success: 'bg-emerald-600 text-white',
@@ -442,6 +457,7 @@
                 db = getFirestore(app);
                 USERS_COL = collection(db, 'artifacts', appId, 'public', 'data', 'users');
                 TIERS_DOC = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'tiers');
+                REDEEMS_COL = collection(db, 'artifacts', appId, 'public', 'data', 'redemptions');
             }
         } catch (err) {
             console.warn('Usando modo local:', err);
@@ -507,6 +523,7 @@
 
         function loadFromLocalFallback() {
             allUsers = getLocalArray(LS_USERS_KEY);
+            allRedemptions = getLocalArray(LS_REDEEMS_KEY);
             try {
                 const savedTiers = JSON.parse(localStorage.getItem(LS_TIERS_KEY));
                 tiers = Array.isArray(savedTiers) && savedTiers.length ? savedTiers : [...DEFAULT_TIERS];
@@ -536,6 +553,7 @@
             }
             if (unsubUsers) unsubUsers();
             if (unsubTiers) unsubTiers();
+            if (unsubRedemptions) unsubRedemptions();
 
             unsubUsers = onSnapshot(USERS_COL, (snapshot) => {
                 allUsers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -564,6 +582,22 @@
                 if (activeView === 'customer') renderCustomerView();
                 if (activeView === 'admin') renderAdminView();
             }, (err) => console.error('Error objetivos:', err));
+
+            unsubRedemptions = onSnapshot(REDEEMS_COL, (snapshot) => {
+                const prevCount = allRedemptions.length;
+                allRedemptions = snapshot.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+                if (initialRedemptionsLoaded && isOwnerOrAdmin && allRedemptions.length > prevCount) {
+                    const newest = allRedemptions[0];
+                    if (newest && newest.status === 'pending') {
+                        showToast(`🔔 ¡Nuevo canje! ${newest.userName} canjeó: ${newest.benefit} (${newest.code})`, 'success');
+                    }
+                }
+                initialRedemptionsLoaded = true;
+                if (activeView === 'admin') renderAdminView();
+            }, (err) => console.error('Error canjes:', err));
         }
 
         function renderCustomerView() {
@@ -639,13 +673,64 @@
             }).join('');
 
             document.querySelectorAll('.redeem-tier-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
+                btn.addEventListener('click', async () => {
                     const tierId = btn.getAttribute('data-redeem-tier');
                     const tier = tiers.find(t => t.id === tierId);
+                    if (!tier || !currentUserProfile) return;
+
+                    const currentPts = currentUserProfile.points || 0;
+                    if (currentPts < tier.points) {
+                        showToast('No tienes suficientes puntos para este canje.', 'error');
+                        return;
+                    }
+
+                    const newPoints = Math.max(0, currentPts - tier.points);
                     const rand = Math.floor(1000 + Math.random() * 9000);
-                    $('redeem-code-display').textContent = `LIT-${rand}`;
-                    $('redeem-tier-desc').textContent = `Muestra este código en barra para canjear: ${tier?.benefit || 'Premio'}`;
-                    $('modal-redeem').classList.remove('hidden');
+                    const redeemCode = `LIT-${rand}`;
+                    const redemptionRecord = {
+                        id: redeemCode + '_' + Date.now(),
+                        code: redeemCode,
+                        uid: currentUserProfile.uid,
+                        userName: currentUserProfile.name || 'Cliente',
+                        userEmail: currentUserProfile.email || '',
+                        tierName: tier.name,
+                        benefit: tier.benefit,
+                        pointsCost: tier.points,
+                        status: 'pending',
+                        createdAt: new Date().toISOString()
+                    };
+
+                    try {
+                        if (useLocalFallback || !db) {
+                            const localUsers = getLocalArray(LS_USERS_KEY);
+                            const idx = localUsers.findIndex(u => u.uid === currentUserProfile.uid);
+                            if (idx !== -1) {
+                                localUsers[idx].points = newPoints;
+                                setLocalArray(LS_USERS_KEY, localUsers);
+                            }
+                            const localRedeems = getLocalArray(LS_REDEEMS_KEY);
+                            localRedeems.unshift(redemptionRecord);
+                            setLocalArray(LS_REDEEMS_KEY, localRedeems);
+                            allRedemptions = localRedeems;
+                            currentUserProfile.points = newPoints;
+                            renderCustomerView();
+                        } else {
+                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUserProfile.uid), {
+                                points: newPoints
+                            });
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'redemptions', redemptionRecord.id), redemptionRecord);
+                            currentUserProfile.points = newPoints;
+                        }
+
+                        $('redeem-code-display').textContent = redeemCode;
+                        $('redeem-product-display').textContent = `Producto: ${tier.benefit}`;
+                        $('redeem-tier-desc').textContent = `Se descontaron ${tier.points} pts. Muestra este código en barra y el administrador ya fue notificado.`;
+                        $('modal-redeem').classList.remove('hidden');
+                        showToast(`Canje exitoso. Te quedan ${newPoints} pts.`, 'success');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('No se pudo procesar el canje. Intenta de nuevo.', 'error');
+                    }
                 });
             });
 
@@ -743,6 +828,71 @@
                     <input type="text" data-tier-idx="${i}" data-field="benefit" value="${t.benefit}" class="sm:col-span-7 px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white" placeholder="Beneficio">
                 </div>
             `).join('');
+
+            // Redemptions list
+            const pendingCount = allRedemptions.filter(r => r.status === 'pending').length;
+            const badge = $('pending-redeems-badge');
+            if (pendingCount > 0) {
+                badge.textContent = pendingCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const redeemListEl = $('admin-redemptions-list');
+            if (allRedemptions.length === 0) {
+                redeemListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Aún no hay canjes registrados.</p>`;
+            } else {
+                redeemListEl.innerHTML = allRedemptions.slice(0, 20).map(r => {
+                    const isPending = r.status === 'pending';
+                    const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+                    return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl border ${isPending ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-200'}">
+                        <div class="space-y-0.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-mono font-extrabold text-sm text-charcoal-900">${r.code}</span>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${isPending ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                                    ${isPending ? 'Pendiente de entrega' : 'Entregado'}
+                                </span>
+                                <span class="text-[11px] text-slate-400">${dateStr}</span>
+                            </div>
+                            <p class="text-xs font-bold text-charcoal-900">${r.userName} <span class="font-normal text-slate-500">(${r.pointsCost} pts • ${r.tierName})</span></p>
+                            <p class="text-xs text-amber-800 font-semibold">Producto: ${r.benefit}</p>
+                        </div>
+                        ${isPending ? `
+                            <button data-deliver-id="${r.id}" class="mark-delivered-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm shrink-0">
+                                Marcar Entregado
+                            </button>
+                        ` : ''}
+                    </div>`;
+                }).join('');
+
+                document.querySelectorAll('.mark-delivered-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const rId = btn.getAttribute('data-deliver-id');
+                        try {
+                            if (useLocalFallback || !db) {
+                                const localRedeems = getLocalArray(LS_REDEEMS_KEY);
+                                const idx = localRedeems.findIndex(r => r.id === rId);
+                                if (idx !== -1) {
+                                    localRedeems[idx].status = 'delivered';
+                                    setLocalArray(LS_REDEEMS_KEY, localRedeems);
+                                }
+                                allRedemptions = localRedeems;
+                                renderAdminView();
+                            } else {
+                                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'redemptions', rId), {
+                                    status: 'delivered'
+                                });
+                            }
+                            showToast('Canje marcado como entregado.', 'success');
+                        } catch (err) {
+                            console.error(err);
+                            showToast('No se pudo actualizar el canje.', 'error');
+                        }
+                    });
+                });
+            }
 
             if (window.lucide) lucide.createIcons();
         }
