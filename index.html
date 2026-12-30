@@ -517,6 +517,10 @@
                     </button>
                 </form>
                 <div id="staff-list" class="space-y-2">
+                    <p class="text-xs text-slate-400">No hay correos de staff adicionales autorizados.</p>
+                </div>
+            </div>
+
             <!-- Editable Tiers Configuration -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1745,6 +1749,12 @@
                 (u.uid || '').toLowerCase().startsWith(q)
             );
             if (!found) {
+                showToast('No se encontró ningún cliente con ese correo o ID.', 'error');
+                return;
+            }
+            selectCustomerForPoints(found);
+        });
+
         // Add or Subtract Points
         async function adjustCustomerPoints(multiplier) {
             if (!selectedCustomer) return;
