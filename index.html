@@ -492,6 +492,10 @@
                             <i data-lucide="plus-circle" class="w-4 h-4"></i>
                             Sumar Puntos
                         </button>
+                        <button id="btn-subtract-points" class="px-4 py-3 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                            Restar
+                        </button>
                         <button id="btn-clear-selected" class="px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
                             Cancelar
                         </button>
@@ -513,17 +517,17 @@
                     </button>
                 </form>
                 <div id="staff-list" class="space-y-2">
-                    <p class="text-xs text-slate-400">Cargando lista...</p>
-                </div>
-            </div>
-
-            <!-- Editable Tiers Preview -->
+            <!-- Editable Tiers Configuration -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h3 class="text-base font-bold text-charcoal-900">Niveles y Beneficios (Vista previa)</h3>
-                        <p class="text-xs text-slate-500">Puntos y recompensas actuales. Podrás ajustarlos cuando definas los definitivos.</p>
+                        <h3 class="text-base font-bold text-charcoal-900">Configurar Niveles y Objetivos</h3>
+                        <p class="text-xs text-slate-500">Modifica el nombre, puntos necesarios y beneficio de cada nivel. Los cambios se reflejan al instante para todos los clientes.</p>
                     </div>
+                    <button id="btn-save-tiers" class="px-4 py-2 rounded-xl bg-charcoal-900 hover:bg-charcoal-800 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0">
+                        <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                        Guardar Objetivos
+                    </button>
                 </div>
                 <div id="admin-tiers-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
             </div>
@@ -627,6 +631,7 @@
         let TX_COL = null;
         let STAFF_COL = null;
         let REDEEM_COL = null;
+        let TIERS_DOC = null;
         let hasFirebaseConfig = false;
 
         try {
@@ -640,23 +645,26 @@
             TX_COL = collection(db, 'artifacts', appId, 'public', 'data', 'transactions');
             STAFF_COL = collection(db, 'artifacts', appId, 'public', 'data', 'staff');
             REDEEM_COL = collection(db, 'artifacts', appId, 'public', 'data', 'redemptions');
+            TIERS_DOC = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'tiers');
             hasFirebaseConfig = true;
         } catch (err) {
             console.warn('Error inicializando Firebase, usando modo local:', err);
         }
 
-        // Default Starter Tiers (Configurable later)
+        // Default Starter Tiers (Configurable from Admin Panel)
         const DEFAULT_TIERS = [
             { id: 'n1', level: 1, name: 'Nivel 1', points: 50, benefit: 'Beneficio inicial (ej. topping o shot gratis)' },
             { id: 'n2', level: 2, name: 'Nivel 2', points: 120, benefit: 'Beneficio medio (ej. descuento en tu litro)' },
             { id: 'n3', level: 3, name: 'Nivel 3', points: 250, benefit: 'Beneficio VIP (ej. litro gratis a elegir)' }
         ];
+        let activeTiers = [...DEFAULT_TIERS];
 
         // Local Storage Fallback Keys (used if Firestore returns permission-denied)
         const LS_USERS_KEY = `ll_users_${appId}`;
         const LS_TX_KEY = `ll_tx_${appId}`;
         const LS_STAFF_KEY = `ll_staff_${appId}`;
         const LS_REDEEM_KEY = `ll_redeem_${appId}`;
+        const LS_TIERS_KEY = `ll_tiers_${appId}`;
         let useLocalFallback = !hasFirebaseConfig;
 
         function getLocalArray(key) {
@@ -1070,12 +1078,14 @@
         let unsubTx = null;
         let unsubStaff = null;
         let unsubRedeem = null;
+        let unsubTiers = null;
 
         function stopDataListeners() {
             if (typeof unsubUsers === 'function') { unsubUsers(); unsubUsers = null; }
             if (typeof unsubTx === 'function') { unsubTx(); unsubTx = null; }
             if (typeof unsubStaff === 'function') { unsubStaff(); unsubStaff = null; }
             if (typeof unsubRedeem === 'function') { unsubRedeem(); unsubRedeem = null; }
+            if (typeof unsubTiers === 'function') { unsubTiers(); unsubTiers = null; }
         }
 
         function checkStaffPermission() {
@@ -1158,6 +1168,21 @@
                     }
                 });
             }
+
+            // Tiers configuration listener
+            if (TIERS_DOC) {
+                unsubTiers = onSnapshot(TIERS_DOC, (snap) => {
+                    if (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length) {
+                        activeTiers = snap.data().items;
+                        if (activeView === 'customer') renderCustomerView();
+                        if (activeView === 'admin') renderAdminTiersEditor();
+                    }
+                }, (err) => {
+                    if (!isPermissionError(err)) {
+                        console.error('Tiers listener error:', err);
+                    }
+                });
+            }
         }
 
         function loadFromLocalFallback() {
@@ -1165,6 +1190,8 @@
             allTransactions = getLocalArray(LS_TX_KEY).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             authorizedStaffEmails = getLocalArray(LS_STAFF_KEY);
             allRedemptions = getLocalArray(LS_REDEEM_KEY).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const savedTiers = getLocalArray(LS_TIERS_KEY);
+            if (savedTiers.length) activeTiers = savedTiers;
             const mine = allUsers.find(u => u.uid === currentUser?.uid || u.id === currentUser?.uid);
             if (mine) {
                 currentUserProfile = mine;
@@ -1177,7 +1204,16 @@
         }
 
         // Auth State Observer (or Local Startup)
+        // Safety timeout: never stay stuck on "Cargando Los Litros..."
+        const loadingFallbackTimer = setTimeout(() => {
+            if (!$('view-loading').classList.contains('hidden')) {
+                console.warn('Timeout de carga alcanzado, mostrando inicio de sesión.');
+                switchView('auth');
+            }
+        }, 2000);
+
         if (!auth || !hasFirebaseConfig) {
+            clearTimeout(loadingFallbackTimer);
             const savedUid = localStorage.getItem('los_litros_session_uid');
             if (savedUid) {
                 const restoredProfile = getLocalArray(LS_USERS_KEY).find(u => u.uid === savedUid) || null;
@@ -1192,6 +1228,7 @@
             }
         } else {
             onAuthStateChanged(auth, async (user) => {
+                clearTimeout(loadingFallbackTimer);
                 stopDataListeners();
                 const savedUid = localStorage.getItem('los_litros_session_uid');
 
@@ -1279,16 +1316,18 @@
             $('cust-short-id').textContent = `ID: ${currentUserProfile.uid.slice(0, 12)}`;
 
             // Progress Bar toward next tier
-            const nextTier = DEFAULT_TIERS.find(t => pts < t.points) || DEFAULT_TIERS[DEFAULT_TIERS.length - 1];
+            const sortedTiers = [...activeTiers].sort((a, b) => a.points - b.points);
+            const nextTier = sortedTiers.find(t => pts < t.points) || sortedTiers[sortedTiers.length - 1];
             const prevPoints = 0;
-            const targetPoints = nextTier.points;
-            const percent = pts >= DEFAULT_TIERS[DEFAULT_TIERS.length - 1].points
+            const targetPoints = Math.max(1, Number(nextTier.points || 1));
+            const maxTierPoints = Number(sortedTiers[sortedTiers.length - 1].points || 1);
+            const percent = pts >= maxTierPoints
                 ? 100
                 : Math.min(100, Math.round(((pts - prevPoints) / (targetPoints - prevPoints)) * 100));
 
             $('progress-bar').style.width = `${percent}%`;
             $('progress-percent').textContent = `${percent}%`;
-            if (pts >= DEFAULT_TIERS[DEFAULT_TIERS.length - 1].points) {
+            if (pts >= maxTierPoints) {
                 $('progress-label').textContent = '¡Alcanzaste el nivel máximo!';
             } else {
                 const remaining = targetPoints - pts;
@@ -1314,7 +1353,7 @@
             qrContainer.dataset.uid = currentUserProfile.uid;
 
             // Render Tiers
-            $('customer-tiers-list').innerHTML = DEFAULT_TIERS.map(t => {
+            $('customer-tiers-list').innerHTML = sortedTiers.map(t => {
                 const unlocked = pts >= t.points;
                 return `
                     <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${unlocked ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-100'}">
@@ -1337,7 +1376,7 @@
 
             document.querySelectorAll('.redeem-tier-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const tier = DEFAULT_TIERS.find(t => t.id === btn.dataset.redeemTier);
+                    const tier = activeTiers.find(t => t.id === btn.dataset.redeemTier);
                     if (tier) openRedeemModal(tier);
                 });
             });
@@ -1466,14 +1505,7 @@
         // Render Admin View
         function renderAdminView() {
             renderAdminRedemptions();
-            // Tiers preview
-            $('admin-tiers-list').innerHTML = DEFAULT_TIERS.map(t => `
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <p class="text-xs font-bold text-amber-600 uppercase">${t.name}</p>
-                    <p class="text-lg font-extrabold text-charcoal-900 mt-0.5">${t.points} pts</p>
-                    <p class="text-xs text-slate-500 mt-1">${t.benefit}</p>
-                </div>
-            `).join('');
+            renderAdminTiersEditor();
 
             // Customers table
             const tbody = $('customers-table-body');
@@ -1520,41 +1552,58 @@
             renderStaffList();
         }
 
-        function openDeleteCustomerModal(user) {
-            pendingDeleteCustomer = user;
-            $('delete-cust-name').textContent = user.name || user.email || 'este cliente';
-            $('delete-customer-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
+        function renderAdminTiersEditor() {
+            const container = $('admin-tiers-list');
+            if (!container) return;
+            container.innerHTML = activeTiers.map((t, idx) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Objetivo ${idx + 1}</span>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-0.5">Nombre</label>
+                        <input type="text" data-tier-idx="${idx}" data-tier-field="name" value="${(t.name || '').replace(/"/g, '&quot;')}"
+                            class="tier-edit-input w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-charcoal-900 outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-0.5">Puntos meta</label>
+                        <input type="number" min="1" data-tier-idx="${idx}" data-tier-field="points" value="${Number(t.points || 0)}"
+                            class="tier-edit-input w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-bold text-charcoal-900 outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-0.5">Beneficio / Premio</label>
+                        <input type="text" data-tier-idx="${idx}" data-tier-field="benefit" value="${(t.benefit || '').replace(/"/g, '&quot;')}"
+                            class="tier-edit-input w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-amber-500">
+                    </div>
+                </div>
+            `).join('');
         }
 
-        function closeDeleteCustomerModal() {
-            pendingDeleteCustomer = null;
-            $('delete-customer-modal').classList.add('hidden');
-        }
-
-        $('btn-cancel-delete').addEventListener('click', closeDeleteCustomerModal);
-
-        $('btn-confirm-delete').addEventListener('click', async () => {
-            if (!pendingDeleteCustomer) return;
-            const target = pendingDeleteCustomer;
-            try {
-                if (useLocalFallback || !db) {
-                    const localUsers = getLocalArray(LS_USERS_KEY).filter(u => u.uid !== target.uid);
-                    setLocalArray(LS_USERS_KEY, localUsers);
-                    loadFromLocalFallback();
+        $('btn-save-tiers').addEventListener('click', async () => {
+            const updated = activeTiers.map(t => ({ ...t }));
+            document.querySelectorAll('.tier-edit-input').forEach(inp => {
+                const idx = parseInt(inp.dataset.tierIdx, 10);
+                const field = inp.dataset.tierField;
+                if (field === 'points') {
+                    updated[idx][field] = Math.max(1, parseInt(inp.value, 10) || 1);
                 } else {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', target.uid));
+                    updated[idx][field] = inp.value.trim() || updated[idx][field];
                 }
+            });
 
-                if (selectedCustomer && selectedCustomer.uid === target.uid) {
-                    selectedCustomer = null;
-                    $('selected-customer-box').classList.add('hidden');
+            try {
+                if (useLocalFallback || !TIERS_DOC) {
+                    activeTiers = updated;
+                    setLocalArray(LS_TIERS_KEY, updated);
+                } else {
+                    await setDoc(TIERS_DOC, { items: updated, updatedAt: Date.now(), updatedBy: currentUser?.email || 'admin' });
+                    activeTiers = updated;
                 }
-                closeDeleteCustomerModal();
-                showToast(`Cliente eliminado y tarjeta QR cancelada: ${target.name || target.email}`, 'info');
+                showToast('¡Objetivos y beneficios actualizados para todos los clientes!', 'success');
+                renderAdminTiersEditor();
             } catch (err) {
                 console.error(err);
-                showToast('No se pudo eliminar al cliente.', 'error');
+                showToast('No se pudieron guardar los objetivos.', 'error');
             }
         });
 
@@ -1696,69 +1745,69 @@
                 (u.uid || '').toLowerCase().startsWith(q)
             );
             if (!found) {
-                showToast('No se encontró ningún cliente con ese correo o ID.', 'error');
-                return;
-            }
-            selectCustomerForPoints(found);
-        });
-
-        // Add Points
-        $('btn-add-points').addEventListener('click', async () => {
+        // Add or Subtract Points
+        async function adjustCustomerPoints(multiplier) {
             if (!selectedCustomer) return;
-            const ptsToAdd = parseInt($('admin-points-input').value, 10);
-            const note = $('admin-note-input').value.trim() || 'Compra en barra';
+            const rawPts = parseInt($('admin-points-input').value, 10);
+            const note = $('admin-note-input').value.trim() || (multiplier > 0 ? 'Compra en barra' : 'Ajuste manual (resta)');
 
-            if (isNaN(ptsToAdd) || ptsToAdd <= 0) {
+            if (isNaN(rawPts) || rawPts <= 0) {
                 showToast('Ingresa una cantidad válida de puntos.', 'error');
                 return;
             }
+
+            const delta = rawPts * multiplier;
+            const currentPts = Number(selectedCustomer.points || 0);
+            const newTotal = Math.max(0, currentPts + delta);
 
             try {
                 if (useLocalFallback) {
                     const localUsers = getLocalArray(LS_USERS_KEY);
                     const idx = localUsers.findIndex(u => u.uid === selectedCustomer.uid);
-                    const newTotal = Number(selectedCustomer.points || 0) + ptsToAdd;
                     if (idx !== -1) { localUsers[idx].points = newTotal; setLocalArray(LS_USERS_KEY, localUsers); }
                     const localTx = getLocalArray(LS_TX_KEY);
                     localTx.push({
                         id: 'tx_' + Date.now(),
                         customerUid: selectedCustomer.uid,
                         customerName: selectedCustomer.name,
-                        points: ptsToAdd,
+                        points: delta,
                         note,
                         assignedBy: currentUser.email,
                         createdAt: Date.now()
                     });
                     setLocalArray(LS_TX_KEY, localTx);
                     loadFromLocalFallback();
-                    showToast(`¡+${ptsToAdd} pts sumados a ${selectedCustomer.name}!`, 'success');
-                    $('admin-note-input').value = '';
-                    selectedCustomer.points = newTotal;
-                    $('sel-cust-points').textContent = newTotal;
-                    return;
+                } else {
+                    const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', selectedCustomer.uid);
+                    await updateDoc(userRef, { points: newTotal });
+
+                    await addDoc(TX_COL, {
+                        customerUid: selectedCustomer.uid,
+                        customerName: selectedCustomer.name,
+                        points: delta,
+                        note,
+                        assignedBy: currentUser.email,
+                        createdAt: Date.now()
+                    });
                 }
-                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', selectedCustomer.uid);
-                const newTotal = Number(selectedCustomer.points || 0) + ptsToAdd;
-                await updateDoc(userRef, { points: newTotal });
 
-                await addDoc(TX_COL, {
-                    customerUid: selectedCustomer.uid,
-                    customerName: selectedCustomer.name,
-                    points: ptsToAdd,
-                    note,
-                    assignedBy: currentUser.email,
-                    createdAt: Date.now()
-                });
-
-                showToast(`¡+${ptsToAdd} pts sumados a ${selectedCustomer.name}!`, 'success');
+                showToast(
+                    multiplier > 0
+                        ? `¡+${rawPts} pts sumados a ${selectedCustomer.name}!`
+                        : `-${rawPts} pts descontados a ${selectedCustomer.name}.`,
+                    multiplier > 0 ? 'success' : 'info'
+                );
                 $('admin-note-input').value = '';
                 selectedCustomer.points = newTotal;
                 $('sel-cust-points').textContent = newTotal;
             } catch (err) {
                 console.error(err);
-                showToast('No se pudieron sumar los puntos.', 'error');
+                showToast('No se pudieron actualizar los puntos.', 'error');
             }
-        });
+        }
+
+        $('btn-add-points').addEventListener('click', () => adjustCustomerPoints(1));
+        $('btn-subtract-points').addEventListener('click', () => adjustCustomerPoints(-1));
 
         // QR Camera Scanner Logic
         $('btn-toggle-scanner').addEventListener('click', () => {
