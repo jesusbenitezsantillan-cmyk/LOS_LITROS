@@ -196,23 +196,41 @@
             </h3>
             <div id="cust-tiers-list" class="space-y-3"></div>
         </div>
+
+        <!-- Redes Sociales del Negocio -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-center">
+            <h3 class="font-bold text-slate-900 text-sm mb-1">Síguenos en Redes Sociales</h3>
+            <p class="text-xs text-slate-500 mb-4">Entérate de promociones, dinámicas y nuevos sabores</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="https://www.facebook.com/search/top?q=Los%20Litros" target="_blank" rel="noopener noreferrer"
+                   class="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm">
+                    <i data-lucide="facebook" class="w-4 h-4"></i>
+                    <span>Facebook: Los Litros</span>
+                </a>
+                <a href="https://www.instagram.com/loslitrosmx" target="_blank" rel="noopener noreferrer"
+                   class="w-full sm:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:opacity-90 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm">
+                    <i data-lucide="instagram" class="w-4 h-4"></i>
+                    <span>Instagram: @loslitrosmx</span>
+                </a>
+            </div>
+        </div>
     </main>
 
-    <!-- Vista: Tarjeta Bloqueada -->
+    <!-- Vista: Cuenta Bloqueada -->
     <main id="view-blocked" class="hidden flex-1 flex items-center justify-center p-4">
-        <div class="bg-white max-w-md w-full rounded-3xl shadow-xl border border-red-200 p-8 text-center">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-red-200 p-6 sm:p-8 text-center">
             <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i data-lucide="shield-ban" class="w-8 h-8"></i>
             </div>
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Tarjeta Bloqueada</h2>
-            <p class="text-sm text-slate-600 mb-4">
+            <h2 class="text-2xl font-extrabold text-slate-900">Tarjeta Bloqueada</h2>
+            <p class="text-sm text-slate-600 mt-2">
                 Tu cuenta y tu código QR han sido bloqueados por el administrador.
             </p>
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm text-slate-700">
-                <p class="font-semibold mb-1">¿Cómo resolverlo?</p>
+            <div class="mt-5 bg-red-50 border border-red-200 rounded-2xl p-4 text-sm text-red-800">
+                <p class="font-bold mb-1">¿Cómo resolverlo?</p>
                 <p>Acude directamente a tu sucursal <strong>Los Litros (Tlalminulpa)</strong> con tu nombre o correo registrado para revisar tu situación.</p>
             </div>
-            <p id="blocked-email" class="text-xs text-slate-400 mt-4 font-mono">—</p>
+            <p class="text-xs font-mono text-slate-400 mt-4" id="blocked-email">—</p>
         </div>
     </main>
 
@@ -439,9 +457,11 @@
         function switchView(viewName) {
             activeView = viewName;
             ['view-loading', 'view-auth', 'view-customer', 'view-blocked', 'view-admin'].forEach(v => {
-                $(v).classList.add('hidden');
+                const el = $(v);
+                if (el) el.classList.add('hidden');
             });
-            $(`view-${viewName}`).classList.remove('hidden');
+            const target = $(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
 
             if (viewName !== 'admin' && isScannerRunning) stopScanner();
             if (viewName === 'auth' || viewName === 'loading') {
