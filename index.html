@@ -76,10 +76,16 @@
                     <p class="text-xs text-slate-400">Parada Estratégica • Tlalminulpa</p>
                 </div>
             </div>
-            <button id="header-logout-btn" class="hidden text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-xl flex items-center gap-2 transition">
-                <i data-lucide="log-out" class="w-4 h-4"></i>
-                <span>Cerrar sesión</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <button id="header-switch-view-btn" class="hidden text-xs sm:text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="credit-card" class="w-4 h-4"></i>
+                    <span>Mi Tarjeta</span>
+                </button>
+                <button id="header-logout-btn" class="hidden text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-xl flex items-center gap-2 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Cerrar sesión</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -394,6 +400,7 @@
         let currentUserTab = 'active'; // active | disabled | blocked
         let html5QrCode = null;
         let isScannerRunning = false;
+        let activeView = 'loading';
         let unsubUsers = null, unsubTiers = null, unsubRedemptions = null;
         let initialRedemptionsLoaded = false;
 
@@ -421,6 +428,7 @@
         }
 
         function switchView(viewName) {
+            activeView = viewName;
             ['view-loading', 'view-auth', 'view-customer', 'view-blocked', 'view-admin'].forEach(v => {
                 $(v).classList.add('hidden');
             });
@@ -429,8 +437,16 @@
             if (viewName !== 'admin' && isScannerRunning) stopScanner();
             if (viewName === 'auth' || viewName === 'loading') {
                 $('header-logout-btn').classList.add('hidden');
+                $('header-switch-view-btn').classList.add('hidden');
             } else {
                 $('header-logout-btn').classList.remove('hidden');
+                if (currentProfile && currentProfile.role === 'admin') {
+                    $('header-switch-view-btn').classList.remove('hidden');
+                    const span = $('header-switch-view-btn').querySelector('span');
+                    span.textContent = viewName === 'admin' ? 'Mi Tarjeta' : 'Panel Admin';
+                } else {
+                    $('header-switch-view-btn').classList.add('hidden');
+                }
             }
             if (window.lucide) lucide.createIcons();
         }
@@ -482,12 +498,24 @@
                     showToast('¡Cuenta creada con éxito!', 'success');
                 } else {
                     await signInWithEmailAndPassword(auth, email, password);
+                    showToast('¡Bienvenido de nuevo!', 'success');
                 }
             } catch (err) {
                 console.error(err);
-                showToast('Error: verifica tu correo y contraseña.', 'error');
+                showToast('Error: ' + (err.code || err.message), 'error');
             } finally {
                 $('auth-submit-btn').disabled = false;
+            }
+        });
+
+        // Alternar entre Panel Admin y Mi Tarjeta (solo para admin)
+        $('header-switch-view-btn').addEventListener('click', () => {
+            if (!currentProfile || currentProfile.role !== 'admin') return;
+            if (activeView === 'admin') {
+                renderCustomer(currentProfile);
+                switchView('customer');
+            } else {
+                switchView('admin');
             }
         });
 
