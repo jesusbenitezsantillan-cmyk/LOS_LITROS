@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los Litros | Programa de Lealtad</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QRCode.js for generating unique QR codes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- HTML5-QRCode for camera scanning -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        amber: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        neon: {
+                            yellow: '#facc15',
+                            green: '#16a34a',
+                            red: '#ef4444',
+                            purple: '#9333ea',
+                        },
+                        charcoal: {
+                            800: '#1e1e24',
+                            900: '#141418',
+                            950: '#0d0d10',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #141418;
+        }
+        /* Subtle 4-bottle neon bar accent */
+        .litros-stripe {
+            background: linear-gradient(90deg, #facc15 0%, #16a34a 33%, #ef4444 66%, #9333ea 100%);
+        }
+        /* Print styles for physical loyalty card */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-card, #printable-card * {
+                visibility: visible;
+            }
+            #printable-card {
+                position: absolute;
+                left: 50%;
+                top: 40px;
+                transform: translateX(-50%);
+                width: 340px;
+                box-shadow: none !important;
+                border: 2px solid #141418 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        /* Smooth progress bar animation */
+        .progress-fill {
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        /* Scanner viewport styling */
+        #qr-reader {
+            border: none !important;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        #qr-reader video {
+            border-radius: 0.75rem;
+            object-fit: cover;
+        }
+        #qr-reader__dashboard_section_csr button {
+            background-color: #141418 !important;
+            color: white !important;
+            border: none !important;
+            padding: 8px 16px !important;
+            border-radius: 0.5rem !important;
+            font-size: 0.875rem !important;
+            cursor: pointer !important;
+            margin: 8px 4px !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="bg-charcoal-900 text-white sticky top-0 z-40 border-b border-white/10">
+        <!-- Minimal 4-color neon top stripe matching the 4 bottles -->
+        <div class="h-1 w-full litros-stripe"></div>
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Logo SVG de Los Litros acomodado en el costado -->
+                <div class="bg-white rounded-xl p-1 shadow-sm shrink-0 border border-white/20">
+                    <svg class="w-11 h-11" viewBox="0 0 120 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Los Litros Parada Estratégica">
+                        <!-- Botella Amarilla -->
+                        <path d="M18 46L22 25H19V14H31V25H28L32 46H18Z" fill="#facc15" stroke="#141418" stroke-width="3.5" stroke-linejoin="round"/>
+                        <rect x="20" y="13" width="10" height="6" rx="1" fill="#ffffff" stroke="#141418" stroke-width="2.5"/>
+                        <!-- Botella Verde -->
+                        <path d="M40 46L44 25H41V14H53V25H50L54 46H40Z" fill="#16a34a" stroke="#141418" stroke-width="3.5" stroke-linejoin="round"/>
+                        <rect x="42" y="13" width="10" height="6" rx="1" fill="#ffffff" stroke="#141418" stroke-width="2.5"/>
+                        <!-- Botella Roja -->
+                        <path d="M62 46L66 25H63V14H75V25H72L76 46H62Z" fill="#ef4444" stroke="#141418" stroke-width="3.5" stroke-linejoin="round"/>
+                        <rect x="64" y="13" width="10" height="6" rx="1" fill="#ffffff" stroke="#141418" stroke-width="2.5"/>
+                        <!-- Botella Morada -->
+                        <path d="M84 46L88 25H85V14H97V25H94L98 46H84Z" fill="#9333ea" stroke="#141418" stroke-width="3.5" stroke-linejoin="round"/>
+                        <rect x="86" y="13" width="10" height="6" rx="1" fill="#ffffff" stroke="#141418" stroke-width="2.5"/>
+                        <!-- Marco blanco inferior -->
+                        <rect x="10" y="45" width="100" height="58" rx="9" fill="#ffffff" stroke="#141418" stroke-width="5"/>
+                        <text x="60" y="66" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="16" fill="#141418">LOS</text>
+                        <text x="60" y="85" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="22" fill="#141418">LITROS</text>
+                        <text x="60" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="6.4" letter-spacing="0.4" fill="#141418">PARADA ESTRATÉGICA</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight tracking-tight">Los Litros</h1>
+                    <p class="text-xs text-slate-400">Parada Estratégica • Tlalminulpa</p>
+                </div>
+            </div>
+
+            <div id="header-actions" class="hidden flex items-center gap-2">
+                <button id="btn-toggle-view" class="hidden text-xs font-semibold px-3 py-2 rounded-lg bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 transition flex items-center gap-1.5">
+                    <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                    <span id="toggle-view-text">Panel Admin</span>
+                </button>
+                <button id="btn-logout" title="Cerrar sesión" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Loading Screen -->
+        <div id="view-loading" class="flex flex-col items-center justify-center py-24 text-slate-500">
+            <div class="w-8 h-8 border-3 border-amber-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+            <p class="text-sm font-medium">Cargando Los Litros...</p>
+        </div>
+
+        <!-- 1. AUTH VIEW (Login / Register) -->
+        <section id="view-auth" class="hidden max-w-md mx-auto">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-charcoal-900 text-amber-400 mb-3">
+                        <i data-lucide="beer" class="w-7 h-7"></i>
+                    </div>
+                    <h2 id="auth-title" class="text-2xl font-bold text-charcoal-900">Bienvenido</h2>
+                    <p id="auth-subtitle" class="text-sm text-slate-500 mt-1">Inicia sesión para ver tu tarjeta y puntos.</p>
+                </div>
+
+                <!-- Toggle Tabs -->
+                <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl mb-6">
+                    <button id="tab-login" class="py-2 text-sm font-semibold rounded-lg bg-white text-charcoal-900 shadow-sm transition">
+                        Iniciar Sesión
+                    </button>
+                    <button id="tab-register" class="py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-charcoal-900 transition">
+                        Crear Cuenta
+                    </button>
+                </div>
+
+                <form id="auth-form" class="space-y-4">
+                    <div id="field-name" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nombre completo</label>
+                        <input id="auth-name" type="text" placeholder="Ej. Carlos Mendoza"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Correo electrónico</label>
+                        <input id="auth-email" type="email" required placeholder="tu@correo.com"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Contraseña</label>
+                        <input id="auth-password" type="password" required minlength="6" placeholder="Mínimo 6 caracteres"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm transition">
+                        <div id="forgot-password-wrapper" class="flex justify-end mt-1.5">
+                            <button type="button" id="btn-forgot-password" class="text-xs font-semibold text-amber-600 hover:text-amber-700 transition">
+                                ¿Olvidaste tu contraseña?
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="auth-submit" type="submit"
+                        class="w-full py-3 rounded-xl bg-charcoal-900 hover:bg-charcoal-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                        <span>Entrar</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- Admin quick access hint for demo/testing -->
+                <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+                    <p class="text-xs text-slate-400">
+                        ¿Eres administrador o staff? Inicia sesión con tu correo autorizado.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal: Recuperar Contraseña -->
+        <div id="reset-password-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-5 relative">
+                <button type="button" id="btn-close-reset" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-charcoal-900 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <div class="text-center space-y-1">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 mb-1">
+                        <i data-lucide="key-round" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-charcoal-900">Recuperar contraseña</h3>
+                    <p class="text-xs text-slate-500">Ingresa tu correo y te enviaremos un enlace para restablecerla.</p>
+                </div>
+                <form id="reset-password-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Correo electrónico</label>
+                        <input id="reset-email-input" type="email" required placeholder="tu@correo.com"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm transition">
+                    </div>
+                    <button id="btn-send-reset" type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 font-bold text-sm shadow-sm transition">
+                        Enviar enlace
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2. CUSTOMER PROFILE VIEW ("Mi Tarjeta") -->
+        <section id="view-customer" class="hidden space-y-6">
+
+            <!-- Printable Loyalty Card -->
+            <div id="printable-card" class="bg-charcoal-900 text-white rounded-3xl p-6 sm:p-7 shadow-lg relative overflow-hidden border border-white/10">
+                <!-- Minimalist 4-color neon glow reflecting the signage photo -->
+                <div class="absolute -top-16 -left-12 w-40 h-40 bg-neon-yellow/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-16 left-1/3 w-40 h-40 bg-neon-green/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -top-12 right-1/4 w-40 h-40 bg-neon-red/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-16 -right-12 w-44 h-44 bg-neon-purple/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Top Neon Stripe inside card -->
+                <div class="absolute top-0 left-0 right-0 h-1.5 litros-stripe"></div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
+                    <!-- User Info & Points -->
+                    <div class="flex-1 space-y-4">
+                        <div class="flex items-center justify-between sm:justify-start gap-3">
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-amber-400 font-semibold">Cliente Frecuente</p>
+                                <h2 id="cust-name" class="text-2xl font-bold mt-0.5">—</h2>
+                                <p id="cust-email" class="text-xs text-slate-400">—</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-1">
+                            <p class="text-xs text-slate-400 uppercase tracking-wider font-medium">Puntos acumulados</p>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span id="cust-points" class="text-5xl font-extrabold tracking-tight text-amber-400">0</span>
+                                <span class="text-sm font-semibold text-slate-300">pts</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="space-y-2 pt-1">
+                            <div class="flex justify-between text-xs">
+                                <span id="progress-label" class="text-slate-300 font-medium">Siguiente nivel...</span>
+                                <span id="progress-percent" class="text-amber-400 font-semibold">0%</span>
+                            </div>
+                            <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+                                <div id="progress-bar" class="h-full litros-stripe rounded-full progress-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code Box -->
+                    <div class="flex flex-col items-center bg-white p-4 rounded-2xl shadow-md self-center sm:self-auto shrink-0">
+                        <div id="qrcode" class="w-40 h-40 flex items-center justify-center"></div>
+                        <p id="cust-short-id" class="text-[10px] font-mono text-slate-500 mt-2.5 tracking-wider">ID: —</p>
+                    </div>
+                </div>
+
+                <!-- Card Footer Actions (Hidden on print) -->
+                <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 no-print">
+                    <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="scan-line" class="w-3.5 h-3.5 text-amber-400"></i>
+                        Muestra este QR en barra para sumar puntos
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-print-card" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 text-xs font-bold transition flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            Descargar / Imprimir Tarjeta QR
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reward Tiers ("Niveles y Beneficios") -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-charcoal-900">Niveles y Beneficios</h3>
+                        <p class="text-xs text-slate-500">Entre más puntos acumules, mejores recompensas desbloqueas.</p>
+                    </div>
+                    <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">Configurables</span>
+                </div>
+                <div id="customer-tiers-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Recent Points History -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <h3 class="text-base font-bold text-charcoal-900 mb-4">Historial de puntos</h3>
+                <div id="customer-history-list" class="space-y-2.5">
+                    <p class="text-sm text-slate-400 text-center py-6">Aún no tienes movimientos registrados.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal: Confirmación de Canje con Código Aleatorio -->
+        <div id="redeem-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-5 relative">
+                <button id="btn-close-redeem" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-charcoal-900 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+
+                <div class="text-center space-y-1">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 mb-1">
+                        <i data-lucide="gift" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-charcoal-900">Confirmar canje</h3>
+                    <p id="redeem-tier-desc" class="text-xs text-slate-500">—</p>
+                </div>
+
+                <!-- Paso 1: Ingresar código aleatorio -->
+                <div id="redeem-step-confirm" class="space-y-4">
+                    <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Escribe este código para confirmar</p>
+                        <p id="redeem-random-code" class="text-3xl font-mono font-extrabold tracking-[0.35em] text-charcoal-900 mt-1.5 select-all">0000</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5 text-center">Código de seguridad</label>
+                        <input id="redeem-code-input" type="text" maxlength="4" inputmode="numeric" placeholder="Ingresa los 4 dígitos"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-center font-mono text-lg font-bold tracking-widest transition">
+                    </div>
+
+                    <button id="btn-confirm-redeem" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 font-bold text-sm shadow-sm transition">
+                        Confirmar y Canjear
+                    </button>
+                </div>
+
+                <!-- Paso 2: Comprobante de canje exitoso -->
+                <div id="redeem-step-success" class="hidden text-center space-y-4">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-1">
+                        <p class="text-xs font-bold text-emerald-700 uppercase tracking-wider">¡Canje registrado!</p>
+                        <p class="text-sm text-slate-600">Muestra este folio en barra:</p>
+                        <p id="redeem-folio-display" class="text-2xl font-mono font-extrabold text-charcoal-900 tracking-wider mt-1">—</p>
+                    </div>
+                    <p class="text-xs text-slate-500">El administrador ya recibió la notificación de tu canje.</p>
+                    <button id="btn-done-redeem" class="w-full py-2.5 rounded-xl bg-charcoal-900 hover:bg-charcoal-800 text-white font-semibold text-sm transition">
+                        Listo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. ADMIN & AUTHORIZED STAFF VIEW ("Panel de Administrador") -->
+        <section id="view-admin" class="hidden space-y-6">
+
+            <!-- Admin Header Banner -->
+            <div class="bg-charcoal-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500 text-charcoal-950 text-[10px] font-extrabold uppercase tracking-wider">Modo Staff</span>
+                        <span id="admin-role-badge" class="text-xs text-slate-300 font-medium">Dueño / Admin</span>
+                    </div>
+                    <h2 class="text-xl font-bold mt-1">Panel de Administrador</h2>
+                    <p class="text-xs text-slate-400">Escanea códigos QR, asigna puntos y gestiona tu programa.</p>
+                </div>
+                <button id="btn-back-to-card" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    Ver Mi Tarjeta
+                </button>
+            </div>
+
+            <!-- Admin Redemption Notifications -->
+            <div id="admin-redemptions-card" class="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-charcoal-900 flex items-center gap-2">
+                            <i data-lucide="bell-ring" class="w-5 h-5 text-amber-500"></i>
+                            Notificaciones de Canjes
+                        </h3>
+                        <p class="text-xs text-slate-500">Revisa el folio antes de entregar el producto en barra.</p>
+                    </div>
+                    <span id="pending-redemptions-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">0 pendientes</span>
+                </div>
+                <div id="admin-redemptions-list" class="space-y-2.5">
+                    <p class="text-xs text-slate-400 text-center py-4">Sin solicitudes de canje por el momento.</p>
+                </div>
+            </div>
+
+            <!-- QR Scanner & Assign Points Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-charcoal-900 flex items-center gap-2">
+                        <i data-lucide="camera" class="w-5 h-5 text-amber-500"></i>
+                        Escanear QR y Sumar Puntos
+                    </h3>
+                    <button id="btn-toggle-scanner" class="px-3.5 py-2 rounded-xl bg-charcoal-900 hover:bg-charcoal-800 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="scan" class="w-3.5 h-3.5"></i>
+                        <span id="scanner-btn-text">Abrir Cámara</span>
+                    </button>
+                </div>
+
+                <!-- Camera Viewport -->
+                <div id="scanner-container" class="hidden bg-slate-900 rounded-2xl p-3">
+                    <div id="qr-reader" class="w-full max-w-sm mx-auto"></div>
+                    <p class="text-center text-xs text-slate-300 mt-2">Apunta la cámara al código QR de la tarjeta del cliente</p>
+                </div>
+
+                <!-- Manual Search Fallback -->
+                <div class="pt-2">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Búsqueda manual (correo o ID del cliente)</label>
+                    <div class="flex gap-2">
+                        <input id="admin-search-input" type="text" placeholder="ej. carlos@correo.com o pega el ID"
+                            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm transition">
+                        <button id="btn-admin-search" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+                            Buscar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selected Customer & Point Assignment Box -->
+                <div id="selected-customer-box" class="hidden rounded-2xl bg-amber-50/70 border border-amber-200 p-5 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold text-amber-700 uppercase tracking-wider">Cliente seleccionado</p>
+                            <h4 id="sel-cust-name" class="text-lg font-bold text-charcoal-900 mt-0.5">—</h4>
+                            <p id="sel-cust-email" class="text-xs text-slate-600">—</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[11px] text-slate-500 font-medium">Saldo actual</p>
+                            <p class="text-2xl font-extrabold text-charcoal-900"><span id="sel-cust-points">0</span> <span class="text-xs font-semibold text-amber-600">pts</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Preset Buttons -->
+                    <div>
+                        <p class="text-xs font-semibold text-slate-600 mb-2">Puntos a sumar</p>
+                        <div class="grid grid-cols-4 gap-2 mb-3">
+                            <button type="button" data-pts="10" class="preset-btn py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-500 hover:text-charcoal-950 hover:border-amber-500 text-sm font-bold text-charcoal-900 transition">+10</button>
+                            <button type="button" data-pts="20" class="preset-btn py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-500 hover:text-charcoal-950 hover:border-amber-500 text-sm font-bold text-charcoal-900 transition">+20</button>
+                            <button type="button" data-pts="50" class="preset-btn py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-500 hover:text-charcoal-950 hover:border-amber-500 text-sm font-bold text-charcoal-900 transition">+50</button>
+                            <button type="button" data-pts="100" class="preset-btn py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-500 hover:text-charcoal-950 hover:border-amber-500 text-sm font-bold text-charcoal-900 transition">+100</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input id="admin-points-input" type="number" min="1" value="10" placeholder="Cantidad personalizada"
+                                class="w-full px-4 py-2.5 rounded-xl border border-amber-300 bg-white font-bold text-sm outline-none focus:ring-2 focus:ring-amber-500">
+                            <input id="admin-note-input" type="text" placeholder="Nota opcional (ej. Compra en barra)"
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <button id="btn-add-points" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            Sumar Puntos
+                        </button>
+                        <button id="btn-clear-selected" class="px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Owner Only: Authorized Staff Management -->
+            <div id="owner-staff-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-charcoal-900">Staff Autorizado</h3>
+                    <p class="text-xs text-slate-500">Agrega los correos de personas de confianza que podrán escanear códigos QR y sumar puntos.</p>
+                </div>
+                <form id="staff-form" class="flex gap-2">
+                    <input id="staff-email-input" type="email" required placeholder="correo.staff@ejemplo.com"
+                        class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm transition">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-charcoal-900 hover:bg-charcoal-800 text-white text-xs font-semibold transition whitespace-nowrap">
+                        Autorizar Staff
+                    </button>
+                </form>
+                <div id="staff-list" class="space-y-2">
+                    <p class="text-xs text-slate-400">Cargando lista...</p>
+                </div>
+            </div>
+
+            <!-- Editable Tiers Preview -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-charcoal-900">Niveles y Beneficios (Vista previa)</h3>
+                        <p class="text-xs text-slate-500">Puntos y recompensas actuales. Podrás ajustarlos cuando definas los definitivos.</p>
+                    </div>
+                </div>
+                <div id="admin-tiers-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Registered Customers List -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-charcoal-900">Clientes Registrados</h3>
+                    <span id="customers-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 clientes</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-xs text-slate-400 uppercase tracking-wider">
+                                <th class="pb-2 font-semibold">Cliente</th>
+                                <th class="pb-2 font-semibold text-right">Puntos</th>
+                                <th class="pb-2 font-semibold text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-table-body" class="divide-y divide-slate-100">
+                            <tr><td colspan="3" class="py-6 text-center text-slate-400 text-xs">Cargando clientes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal: Confirmar eliminación de cliente y cancelación de tarjeta -->
+        <div id="delete-customer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-5 relative">
+                <div class="text-center space-y-2">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-red-100 text-red-600 mb-1">
+                        <i data-lucide="user-x" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-charcoal-900">¿Eliminar cliente?</h3>
+                    <p class="text-xs text-slate-500">
+                        Se eliminará a <span id="delete-cust-name" class="font-bold text-charcoal-900">—</span> y su tarjeta QR quedará <span class="font-semibold text-red-600">cancelada permanentemente</span>.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-cancel-delete" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        Cancelar
+                    </button>
+                    <button id="btn-confirm-delete" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm transition">
+                        Eliminar y Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-xs text-slate-400/80 no-print">
+        Los Litros • Sucursal Tlalminulpa — Programa de Lealtad
+    </footer>
+
+    <!-- Firebase App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            sendPasswordResetEmail,
+            signInAnonymously,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            addDoc,
+            collection,
+            onSnapshot,
+            query,
+            where,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment & Firebase Setup
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'los-litros-tlalminulpa';
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAZAGiLM8o4vTnmh70WI8fuR7MAiezHjP4",
+            authDomain: "los-litros-4fdb9.firebaseapp.com",
+            projectId: "los-litros-4fdb9",
+            storageBucket: "los-litros-4fdb9.firebasestorage.app",
+            messagingSenderId: "703002514343",
+            appId: "1:703002514343:web:d4ccbb602bd7bb85485c82",
+            measurementId: "G-MXLKBE6ZN9"
+        };
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let USERS_COL = null;
+        let TX_COL = null;
+        let STAFF_COL = null;
+        let REDEEM_COL = null;
+        let hasFirebaseConfig = false;
+
+        try {
+            const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                ? JSON.parse(__firebase_config)
+                : DEFAULT_FIREBASE_CONFIG;
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            USERS_COL = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+            TX_COL = collection(db, 'artifacts', appId, 'public', 'data', 'transactions');
+            STAFF_COL = collection(db, 'artifacts', appId, 'public', 'data', 'staff');
+            REDEEM_COL = collection(db, 'artifacts', appId, 'public', 'data', 'redemptions');
+            hasFirebaseConfig = true;
+        } catch (err) {
+            console.warn('Error inicializando Firebase, usando modo local:', err);
+        }
+
+        // Default Starter Tiers (Configurable later)
+        const DEFAULT_TIERS = [
+            { id: 'n1', level: 1, name: 'Nivel 1', points: 50, benefit: 'Beneficio inicial (ej. topping o shot gratis)' },
+            { id: 'n2', level: 2, name: 'Nivel 2', points: 120, benefit: 'Beneficio medio (ej. descuento en tu litro)' },
+            { id: 'n3', level: 3, name: 'Nivel 3', points: 250, benefit: 'Beneficio VIP (ej. litro gratis a elegir)' }
+        ];
+
+        // Local Storage Fallback Keys (used if Firestore returns permission-denied)
+        const LS_USERS_KEY = `ll_users_${appId}`;
+        const LS_TX_KEY = `ll_tx_${appId}`;
+        const LS_STAFF_KEY = `ll_staff_${appId}`;
+        const LS_REDEEM_KEY = `ll_redeem_${appId}`;
+        let useLocalFallback = !hasFirebaseConfig;
+
+        function getLocalArray(key) {
+            try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+        }
+        function setLocalArray(key, arr) {
+            localStorage.setItem(key, JSON.stringify(arr));
+        }
+
+        function isPermissionError(err) {
+            return err && (err.code === 'permission-denied' || String(err.message || '').includes('Missing or insufficient permissions'));
+        }
+
+        // App State
+        let currentUser = null;
+        let currentUserProfile = null;
+        let isOwnerOrAdmin = false;
+        let isAuthorizedStaff = false;
+        let authMode = 'login'; // 'login' | 'register'
+        let activeView = 'customer'; // 'customer' | 'admin'
+        let allUsers = [];
+        let allTransactions = [];
+        let authorizedStaffEmails = [];
+        let allRedemptions = [];
+        let selectedCustomer = null;
+        let pendingDeleteCustomer = null;
+        let pendingRedeemTier = null;
+        let pendingRedeemCode = '';
+        let qrCodeInstance = null;
+        let html5QrScanner = null;
+        let isScannerRunning = false;
+
+        // UI Helpers
+        const $ = (id) => document.getElementById(id);
+
+        function showToast(message, type = 'info') {
+            const container = $('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-charcoal-900 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all transform translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(-8px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        function switchView(viewName) {
+            activeView = viewName;
+            $('view-loading').classList.add('hidden');
+            $('view-auth').classList.add('hidden');
+            $('view-customer').classList.add('hidden');
+            $('view-admin').classList.add('hidden');
+
+            if (viewName !== 'admin' && isScannerRunning) {
+                stopScanner();
+            }
+
+            if (viewName === 'auth') {
+                $('view-auth').classList.remove('hidden');
+                $('header-actions').classList.add('hidden');
+            } else if (viewName === 'customer') {
+                $('view-customer').classList.remove('hidden');
+                $('header-actions').classList.remove('hidden');
+                $('toggle-view-text').textContent = 'Panel Admin';
+                renderCustomerView();
+            } else if (viewName === 'admin') {
+                $('view-admin').classList.remove('hidden');
+                $('header-actions').classList.remove('hidden');
+                $('toggle-view-text').textContent = 'Mi Tarjeta';
+                renderAdminView();
+            }
+
+            updateAdminButtonVisibility();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateAdminButtonVisibility() {
+            const canAccessAdmin = isOwnerOrAdmin || isAuthorizedStaff;
+            if (canAccessAdmin) {
+                $('btn-toggle-view').classList.remove('hidden');
+                $('admin-role-badge').textContent = isOwnerOrAdmin ? 'Dueño / Admin' : 'Staff Autorizado';
+                $('owner-staff-section').classList.toggle('hidden', !isOwnerOrAdmin);
+            } else {
+                $('btn-toggle-view').classList.add('hidden');
+            }
+        }
+
+        // Auth UI Toggle
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isReg = mode === 'register';
+            $('tab-login').className = isReg
+                ? 'py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-charcoal-900 transition'
+                : 'py-2 text-sm font-semibold rounded-lg bg-white text-charcoal-900 shadow-sm transition';
+            $('tab-register').className = isReg
+                ? 'py-2 text-sm font-semibold rounded-lg bg-white text-charcoal-900 shadow-sm transition'
+                : 'py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-charcoal-900 transition';
+            $('field-name').classList.toggle('hidden', !isReg);
+            $('auth-name').required = isReg;
+            $('forgot-password-wrapper').classList.toggle('hidden', isReg);
+            $('auth-title').textContent = isReg ? 'Crea tu tarjeta' : 'Bienvenido';
+            $('auth-subtitle').textContent = isReg
+                ? 'Regístrate para obtener tu código QR y acumular puntos.'
+                : 'Inicia sesión para ver tu tarjeta y puntos.';
+            $('auth-submit').querySelector('span').textContent = isReg ? 'Registrarme' : 'Entrar';
+        }
+
+        $('tab-login').addEventListener('click', () => setAuthMode('login'));
+        $('tab-register').addEventListener('click', () => setAuthMode('register'));
+
+        // Password Reset Modal Logic
+        $('btn-forgot-password').addEventListener('click', () => {
+            $('reset-email-input').value = $('auth-email').value.trim();
+            $('reset-password-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+            setTimeout(() => $('reset-email-input').focus(), 100);
+        });
+
+        $('btn-close-reset').addEventListener('click', () => {
+            $('reset-password-modal').classList.add('hidden');
+        });
+
+        $('reset-password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = $('reset-email-input').value.trim().toLowerCase();
+            if (!email) return;
+            const btn = $('btn-send-reset');
+            btn.disabled = true;
+
+            try {
+                if (!auth || useLocalFallback) {
+                    showToast('El restablecimiento por correo requiere Firebase Auth activo. Pide ayuda al administrador.', 'info');
+                    $('reset-password-modal').classList.add('hidden');
+                    return;
+                }
+                await sendPasswordResetEmail(auth, email);
+                showToast('¡Enlace enviado! Revisa tu correo (también la carpeta de spam).', 'success');
+                $('reset-password-modal').classList.add('hidden');
+            } catch (err) {
+                console.error(err);
+                let msg = 'No se pudo enviar el correo de recuperación.';
+                if (err.code === 'auth/user-not-found') msg = 'No encontramos una cuenta registrada con ese correo.';
+                if (err.code === 'auth/invalid-email') msg = 'El correo ingresado no es válido.';
+                if (err.code === 'auth/operation-not-allowed') msg = 'Activa "Correo electrónico/Contraseña" en Firebase Authentication.';
+                showToast(msg, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Helper: ensure an active Firebase session exists for Firestore access
+        async function ensureFirebaseSession() {
+            if (!auth) {
+                useLocalFallback = true;
+                return null;
+            }
+            if (!auth.currentUser) {
+                try {
+                    await signInAnonymously(auth);
+                } catch (err) {
+                    useLocalFallback = true;
+                }
+            }
+            return auth.currentUser;
+        }
+
+        // Helper: simple password hash for fallback Firestore auth
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password + 'los-litros-salt');
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        // Helper: activate a user profile in app state
+        function setActiveSessionUser(profile) {
+            currentUser = { uid: profile.uid, email: profile.email };
+            currentUserProfile = profile;
+            isOwnerOrAdmin = profile.role === 'admin' || profile.role === 'owner';
+            localStorage.setItem('los_litros_session_uid', profile.uid);
+            startDataListeners();
+            switchView('customer');
+        }
+
+        // Auth Form Submit (with fallback when Email/Password Auth is disabled)
+        $('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = $('auth-email').value.trim().toLowerCase();
+            const password = $('auth-password').value;
+            const name = $('auth-name').value.trim();
+            const submitBtn = $('auth-submit');
+            submitBtn.disabled = true;
+
+            try {
+                if (authMode === 'register') {
+                    if (!name) throw new Error('Por favor ingresa tu nombre completo.');
+                    if (useLocalFallback || !auth) {
+                        const localUsers = getLocalArray(LS_USERS_KEY);
+                        if (localUsers.some(u => u.email === email)) {
+                            const err = new Error('Ese correo ya está registrado.');
+                            err.code = 'auth/email-already-in-use';
+                            throw err;
+                        }
+                        const customUid = 'usr_' + crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+                        const passwordHash = await hashPassword(password);
+                        const profile = {
+                            uid: customUid,
+                            name,
+                            email,
+                            passwordHash,
+                            points: 0,
+                            role: 'cliente',
+                            createdAt: Date.now()
+                        };
+                        localUsers.push(profile);
+                        setLocalArray(LS_USERS_KEY, localUsers);
+                        setActiveSessionUser(profile);
+                        showToast('¡Cuenta creada! Tu tarjeta QR está lista.', 'success');
+                        return;
+                    }
+                    try {
+                        const cred = await createUserWithEmailAndPassword(auth, email, password);
+                        const u = cred.user;
+                        const profile = {
+                            uid: u.uid,
+                            name,
+                            email: (u.email || email).toLowerCase(),
+                            points: 0,
+                            role: 'cliente',
+                            createdAt: Date.now()
+                        };
+                        try {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', u.uid), profile);
+                        } catch (fsErr) {
+                            console.warn('Firestore no accesible al registrar, usando respaldo local:', fsErr);
+                            if (isPermissionError(fsErr)) useLocalFallback = true;
+                            const arr = getLocalArray(LS_USERS_KEY);
+                            arr.push(profile);
+                            setLocalArray(LS_USERS_KEY, arr);
+                        }
+                        setActiveSessionUser(profile);
+                        showToast('¡Cuenta creada! Tu tarjeta QR está lista.', 'success');
+                    } catch (fbErr) {
+                        if (fbErr.code !== 'auth/operation-not-allowed' && fbErr.code !== 'auth/configuration-not-found' && !isPermissionError(fbErr)) throw fbErr;
+                        await ensureFirebaseSession();
+                        const customUid = 'usr_' + crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+                        const passwordHash = await hashPassword(password);
+                        const profile = {
+                            uid: customUid,
+                            name,
+                            email,
+                            passwordHash,
+                            points: 0,
+                            role: 'cliente',
+                            createdAt: Date.now()
+                        };
+                        if (!useLocalFallback) {
+                            try {
+                                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', customUid), profile);
+                            } catch (permErr) {
+                                if (!isPermissionError(permErr)) throw permErr;
+                                useLocalFallback = true;
+                            }
+                        }
+                        if (useLocalFallback) {
+                            const localUsers = getLocalArray(LS_USERS_KEY);
+                            localUsers.push(profile);
+                            setLocalArray(LS_USERS_KEY, localUsers);
+                        }
+                        setActiveSessionUser(profile);
+                        showToast('¡Cuenta creada! Tu tarjeta QR está lista.', 'success');
+                    }
+                } else {
+                    if (useLocalFallback || !auth) {
+                        const userData = getLocalArray(LS_USERS_KEY).find(u => u.email === email) || null;
+                        if (!userData) {
+                            const err = new Error('Correo o contraseña incorrectos.');
+                            err.code = 'auth/invalid-credential';
+                            throw err;
+                        }
+                        const passwordHash = await hashPassword(password);
+                        if (userData.passwordHash && userData.passwordHash !== passwordHash) {
+                            const err = new Error('Correo o contraseña incorrectos.');
+                            err.code = 'auth/wrong-password';
+                            throw err;
+                        }
+                        setActiveSessionUser(userData);
+                        showToast('¡Bienvenido de nuevo!', 'success');
+                        return;
+                    }
+                    try {
+                        const cred = await signInWithEmailAndPassword(auth, email, password);
+                        const u = cred.user;
+                        let profile = {
+                            uid: u.uid,
+                            name: u.displayName || u.email.split('@')[0],
+                            email: u.email.toLowerCase(),
+                            points: 0,
+                            role: 'cliente',
+                            createdAt: Date.now()
+                        };
+                        try {
+                            const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', u.uid);
+                            const snap = await getDoc(userRef);
+                            if (snap.exists()) {
+                                profile = snap.data();
+                            } else {
+                                await setDoc(userRef, profile);
+                            }
+                        } catch (fsErr) {
+                            console.warn('Firestore no accesible al iniciar sesión, usando respaldo local:', fsErr);
+                            if (isPermissionError(fsErr)) {
+                                useLocalFallback = true;
+                            }
+                            const localMatch = getLocalArray(LS_USERS_KEY).find(x => x.uid === u.uid || x.email === profile.email);
+                            if (localMatch) {
+                                profile = localMatch;
+                            } else {
+                                const arr = getLocalArray(LS_USERS_KEY);
+                                arr.push(profile);
+                                setLocalArray(LS_USERS_KEY, arr);
+                            }
+                        }
+                        setActiveSessionUser(profile);
+                        showToast('¡Bienvenido de nuevo!', 'success');
+                    } catch (fbErr) {
+                        if (fbErr.code !== 'auth/operation-not-allowed' && fbErr.code !== 'auth/configuration-not-found' && !isPermissionError(fbErr)) throw fbErr;
+                        // Fallback: verify profile credentials in Firestore or localStorage
+                        await ensureFirebaseSession();
+                        let userData = null;
+                        if (!useLocalFallback) {
+                            try {
+                                const existingSnap = await getDocs(query(USERS_COL, where('email', '==', email)));
+                                if (!existingSnap.empty) userData = existingSnap.docs[0].data();
+                            } catch (permErr) {
+                                if (!isPermissionError(permErr)) throw permErr;
+                                useLocalFallback = true;
+                            }
+                        }
+                        if (useLocalFallback) {
+                            userData = getLocalArray(LS_USERS_KEY).find(u => u.email === email) || null;
+                        }
+                        if (!userData) {
+                            const err = new Error('Correo o contraseña incorrectos.');
+                            err.code = 'auth/invalid-credential';
+                            throw err;
+                        }
+                        const passwordHash = await hashPassword(password);
+                        if (userData.passwordHash && userData.passwordHash !== passwordHash) {
+                            const err = new Error('Correo o contraseña incorrectos.');
+                            err.code = 'auth/wrong-password';
+                            throw err;
+                        }
+                        setActiveSessionUser(userData);
+                        showToast('¡Bienvenido de nuevo!', 'success');
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                let msg = 'Ocurrió un error al autenticar.';
+                if (err.code === 'auth/email-already-in-use') msg = 'Ese correo ya está registrado.';
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') msg = 'Correo o contraseña incorrectos.';
+                if (err.code === 'auth/weak-password') msg = 'La contraseña debe tener al menos 6 caracteres.';
+                if (err.message && !err.code) msg = err.message;
+                showToast(msg, 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Logout
+        $('btn-logout').addEventListener('click', async () => {
+            try {
+                if (isScannerRunning) stopScanner();
+                localStorage.removeItem('los_litros_session_uid');
+                stopDataListeners();
+                currentUser = null;
+                currentUserProfile = null;
+                isOwnerOrAdmin = false;
+                isAuthorizedStaff = false;
+                if (auth) await signOut(auth).catch(() => {});
+                switchView('auth');
+                showToast('Sesión cerrada correctamente.');
+            } catch (err) {
+                showToast('Error al cerrar sesión.', 'error');
+            }
+        });
+
+        // Navigation toggles
+        $('btn-toggle-view').addEventListener('click', () => {
+            switchView(activeView === 'admin' ? 'customer' : 'admin');
+        });
+        $('btn-back-to-card').addEventListener('click', () => switchView('customer'));
+
+        // Print Card Button
+        $('btn-print-card').addEventListener('click', () => {
+            window.print();
+        });
+
+        // Real-time Listeners
+        let unsubUsers = null;
+        let unsubTx = null;
+        let unsubStaff = null;
+        let unsubRedeem = null;
+
+        function stopDataListeners() {
+            if (typeof unsubUsers === 'function') { unsubUsers(); unsubUsers = null; }
+            if (typeof unsubTx === 'function') { unsubTx(); unsubTx = null; }
+            if (typeof unsubStaff === 'function') { unsubStaff(); unsubStaff = null; }
+            if (typeof unsubRedeem === 'function') { unsubRedeem(); unsubRedeem = null; }
+        }
+
+        function checkStaffPermission() {
+            const email = (currentUser?.email || currentUserProfile?.email || '').toLowerCase();
+            isAuthorizedStaff = authorizedStaffEmails.some(s => (s.email || '').toLowerCase() === email);
+        }
+
+        function startDataListeners() {
+            if (!currentUser) return;
+
+            if (useLocalFallback) {
+                loadFromLocalFallback();
+                return;
+            }
+
+            // Users listener
+            unsubUsers = onSnapshot(USERS_COL, (snapshot) => {
+                allUsers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                const mine = allUsers.find(u => u.uid === currentUser.uid || u.id === currentUser.uid);
+                if (mine) {
+                    currentUserProfile = mine;
+                    isOwnerOrAdmin = mine.role === 'admin' || mine.role === 'owner';
+                }
+                checkStaffPermission();
+                if (activeView === 'customer') renderCustomerView();
+                if (activeView === 'admin') renderAdminView();
+                updateAdminButtonVisibility();
+            }, (err) => {
+                if (isPermissionError(err)) {
+                    useLocalFallback = true;
+                    loadFromLocalFallback();
+                } else {
+                    console.error('Users listener error:', err);
+                }
+            });
+
+            // Transactions listener
+            unsubTx = onSnapshot(TX_COL, (snapshot) => {
+                allTransactions = snapshot.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                if (activeView === 'customer') renderCustomerHistory();
+            }, (err) => {
+                if (isPermissionError(err)) {
+                    useLocalFallback = true;
+                    loadFromLocalFallback();
+                } else {
+                    console.error('Transactions listener error:', err);
+                }
+            });
+
+            // Staff listener
+            unsubStaff = onSnapshot(STAFF_COL, (snapshot) => {
+                authorizedStaffEmails = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                checkStaffPermission();
+                if (activeView === 'admin') renderStaffList();
+                updateAdminButtonVisibility();
+            }, (err) => {
+                if (isPermissionError(err)) {
+                    useLocalFallback = true;
+                    loadFromLocalFallback();
+                } else {
+                    console.error('Staff listener error:', err);
+                }
+            });
+
+            // Redemptions listener (admin notifications)
+            if (REDEEM_COL) {
+                unsubRedeem = onSnapshot(REDEEM_COL, (snapshot) => {
+                    allRedemptions = snapshot.docs
+                        .map(d => ({ id: d.id, ...d.data() }))
+                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    if (activeView === 'admin') renderAdminRedemptions();
+                }, (err) => {
+                    if (isPermissionError(err)) {
+                        useLocalFallback = true;
+                        loadFromLocalFallback();
+                    } else {
+                        console.error('Redemptions listener error:', err);
+                    }
+                });
+            }
+        }
+
+        function loadFromLocalFallback() {
+            allUsers = getLocalArray(LS_USERS_KEY);
+            allTransactions = getLocalArray(LS_TX_KEY).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            authorizedStaffEmails = getLocalArray(LS_STAFF_KEY);
+            allRedemptions = getLocalArray(LS_REDEEM_KEY).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const mine = allUsers.find(u => u.uid === currentUser?.uid || u.id === currentUser?.uid);
+            if (mine) {
+                currentUserProfile = mine;
+                isOwnerOrAdmin = mine.role === 'admin' || mine.role === 'owner';
+            }
+            checkStaffPermission();
+            if (activeView === 'customer') renderCustomerView();
+            if (activeView === 'admin') renderAdminView();
+            updateAdminButtonVisibility();
+        }
+
+        // Auth State Observer (or Local Startup)
+        if (!auth || !hasFirebaseConfig) {
+            const savedUid = localStorage.getItem('los_litros_session_uid');
+            if (savedUid) {
+                const restoredProfile = getLocalArray(LS_USERS_KEY).find(u => u.uid === savedUid) || null;
+                if (restoredProfile) {
+                    setActiveSessionUser(restoredProfile);
+                } else {
+                    localStorage.removeItem('los_litros_session_uid');
+                    switchView('auth');
+                }
+            } else {
+                switchView('auth');
+            }
+        } else {
+            onAuthStateChanged(auth, async (user) => {
+                stopDataListeners();
+                const savedUid = localStorage.getItem('los_litros_session_uid');
+
+                if (!user && !savedUid) {
+                    currentUser = null;
+                    currentUserProfile = null;
+                    isOwnerOrAdmin = false;
+                    isAuthorizedStaff = false;
+                    switchView('auth');
+                    return;
+                }
+
+                if (savedUid) {
+                    try {
+                        let restoredProfile = null;
+                        if (!useLocalFallback) {
+                            try {
+                                const userSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', savedUid));
+                                if (userSnap.exists()) restoredProfile = userSnap.data();
+                            } catch (permErr) {
+                                if (isPermissionError(permErr)) {
+                                    useLocalFallback = true;
+                                }
+                            }
+                        }
+                        if (!restoredProfile && useLocalFallback) {
+                            restoredProfile = getLocalArray(LS_USERS_KEY).find(u => u.uid === savedUid) || null;
+                        }
+                        if (restoredProfile) {
+                            setActiveSessionUser(restoredProfile);
+                            return;
+                        }
+                        localStorage.removeItem('los_litros_session_uid');
+                    } catch (err) {
+                        console.error('Session restore error:', err);
+                    }
+                }
+
+                if (!user || user.isAnonymous) {
+                    currentUser = null;
+                    currentUserProfile = null;
+                    isOwnerOrAdmin = false;
+                    isAuthorizedStaff = false;
+                    switchView('auth');
+                    return;
+                }
+
+                currentUser = user;
+                // Ensure profile doc exists
+                let profile = {
+                    uid: user.uid,
+                    name: user.email.split('@')[0],
+                    email: user.email.toLowerCase(),
+                    points: 0,
+                    role: 'cliente',
+                    createdAt: Date.now()
+                };
+                try {
+                    const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', user.uid);
+                    const snap = await getDoc(userRef);
+                    if (snap.exists()) {
+                        profile = snap.data();
+                    } else {
+                        await setDoc(userRef, profile);
+                    }
+                } catch (fsErr) {
+                    console.warn('Error leyendo perfil en Firestore:', fsErr);
+                    if (isPermissionError(fsErr)) {
+                        useLocalFallback = true;
+                    }
+                    const localMatch = getLocalArray(LS_USERS_KEY).find(x => x.uid === user.uid || x.email === profile.email);
+                    if (localMatch) profile = localMatch;
+                }
+                setActiveSessionUser(profile);
+            });
+        }
+
+        // Render Customer View
+        function renderCustomerView() {
+            if (!currentUserProfile) return;
+            const pts = Number(currentUserProfile.points || 0);
+            $('cust-name').textContent = currentUserProfile.name || 'Cliente';
+            $('cust-email').textContent = currentUserProfile.email || '';
+            $('cust-points').textContent = pts;
+            $('cust-short-id').textContent = `ID: ${currentUserProfile.uid.slice(0, 12)}`;
+
+            // Progress Bar toward next tier
+            const nextTier = DEFAULT_TIERS.find(t => pts < t.points) || DEFAULT_TIERS[DEFAULT_TIERS.length - 1];
+            const prevPoints = 0;
+            const targetPoints = nextTier.points;
+            const percent = pts >= DEFAULT_TIERS[DEFAULT_TIERS.length - 1].points
+                ? 100
+                : Math.min(100, Math.round(((pts - prevPoints) / (targetPoints - prevPoints)) * 100));
+
+            $('progress-bar').style.width = `${percent}%`;
+            $('progress-percent').textContent = `${percent}%`;
+            if (pts >= DEFAULT_TIERS[DEFAULT_TIERS.length - 1].points) {
+                $('progress-label').textContent = '¡Alcanzaste el nivel máximo!';
+            } else {
+                const remaining = targetPoints - pts;
+                $('progress-label').textContent = `Faltan ${remaining} pts para ${nextTier.name} (${targetPoints} pts)`;
+            }
+
+            // Generate QR Code encoding unique UID
+            const qrContainer = $('qrcode');
+            if (!qrCodeInstance) {
+                qrContainer.innerHTML = '';
+                qrCodeInstance = new QRCode(qrContainer, {
+                    text: currentUserProfile.uid,
+                    width: 152,
+                    height: 152,
+                    colorDark: '#141418',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else if (qrContainer.dataset.uid !== currentUserProfile.uid) {
+                qrCodeInstance.clear();
+                qrCodeInstance.makeCode(currentUserProfile.uid);
+            }
+            qrContainer.dataset.uid = currentUserProfile.uid;
+
+            // Render Tiers
+            $('customer-tiers-list').innerHTML = DEFAULT_TIERS.map(t => {
+                const unlocked = pts >= t.points;
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${unlocked ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-100'}">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs ${unlocked ? 'bg-amber-500 text-charcoal-950' : 'bg-slate-200 text-slate-500'}">
+                                N${t.level}
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-charcoal-900">${t.name} • ${t.points} pts</p>
+                                <p class="text-xs text-slate-500">${t.benefit}</p>
+                            </div>
+                        </div>
+                        ${unlocked
+                            ? `<button data-redeem-tier="${t.id}" class="redeem-tier-btn text-xs font-bold px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-charcoal-950 shadow-sm transition shrink-0">Canjear</button>`
+                            : `<span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 bg-slate-200 text-slate-600">Pendiente</span>`
+                        }
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.redeem-tier-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tier = DEFAULT_TIERS.find(t => t.id === btn.dataset.redeemTier);
+                    if (tier) openRedeemModal(tier);
+                });
+            });
+
+            renderCustomerHistory();
+        }
+
+        // Redeem Modal Logic (Random 4-digit confirmation code)
+        function openRedeemModal(tier) {
+            pendingRedeemTier = tier;
+            pendingRedeemCode = String(Math.floor(1000 + Math.random() * 9000));
+            $('redeem-tier-desc').textContent = `${tier.name}: ${tier.benefit} (-${tier.points} pts)`;
+            $('redeem-random-code').textContent = pendingRedeemCode;
+            $('redeem-code-input').value = '';
+            $('redeem-step-confirm').classList.remove('hidden');
+            $('redeem-step-success').classList.add('hidden');
+            $('redeem-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+            setTimeout(() => $('redeem-code-input').focus(), 100);
+        }
+
+        function closeRedeemModal() {
+            $('redeem-modal').classList.add('hidden');
+            pendingRedeemTier = null;
+            pendingRedeemCode = '';
+        }
+
+        $('btn-close-redeem').addEventListener('click', closeRedeemModal);
+        $('btn-done-redeem').addEventListener('click', closeRedeemModal);
+
+        $('btn-confirm-redeem').addEventListener('click', async () => {
+            if (!pendingRedeemTier || !currentUserProfile) return;
+            const entered = $('redeem-code-input').value.trim();
+            if (entered !== pendingRedeemCode) {
+                showToast('El código ingresado no coincide. Verifica los 4 dígitos.', 'error');
+                return;
+            }
+            const currentPts = Number(currentUserProfile.points || 0);
+            if (currentPts < pendingRedeemTier.points) {
+                showToast('No tienes suficientes puntos para este beneficio.', 'error');
+                return;
+            }
+
+            const folio = 'LL-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+            const newTotal = currentPts - pendingRedeemTier.points;
+            const redemptionData = {
+                folio,
+                customerUid: currentUserProfile.uid,
+                customerName: currentUserProfile.name || 'Cliente',
+                customerEmail: currentUserProfile.email || '',
+                tierId: pendingRedeemTier.id,
+                tierName: pendingRedeemTier.name,
+                benefit: pendingRedeemTier.benefit,
+                pointsCost: pendingRedeemTier.points,
+                codeConfirmed: pendingRedeemCode,
+                status: 'pendiente',
+                createdAt: Date.now()
+            };
+            const txData = {
+                customerUid: currentUserProfile.uid,
+                customerName: currentUserProfile.name || 'Cliente',
+                points: -pendingRedeemTier.points,
+                note: `Canje: ${pendingRedeemTier.name} (${folio})`,
+                assignedBy: 'canje-cliente',
+                createdAt: Date.now()
+            };
+
+            try {
+                if (useLocalFallback || !db) {
+                    const localUsers = getLocalArray(LS_USERS_KEY);
+                    const idx = localUsers.findIndex(u => u.uid === currentUserProfile.uid);
+                    if (idx !== -1) {
+                        localUsers[idx].points = newTotal;
+                        setLocalArray(LS_USERS_KEY, localUsers);
+                    }
+                    const localTx = getLocalArray(LS_TX_KEY);
+                    localTx.push({ id: 'tx_' + Date.now(), ...txData });
+                    setLocalArray(LS_TX_KEY, localTx);
+
+                    const localRedeem = getLocalArray(LS_REDEEM_KEY);
+                    localRedeem.push({ id: 'rd_' + Date.now(), ...redemptionData });
+                    setLocalArray(LS_REDEEM_KEY, localRedeem);
+
+                    loadFromLocalFallback();
+                } else {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUserProfile.uid), { points: newTotal });
+                    await addDoc(TX_COL, txData);
+                    await addDoc(REDEEM_COL, redemptionData);
+                }
+
+                $('redeem-folio-display').textContent = folio;
+                $('redeem-step-confirm').classList.add('hidden');
+                $('redeem-step-success').classList.remove('hidden');
+                showToast(`¡Beneficio canjeado! Folio ${folio}`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo procesar el canje.', 'error');
+            }
+        });
+
+        function renderCustomerHistory() {
+            if (!currentUser) return;
+            const myTx = allTransactions.filter(t => t.customerUid === currentUser.uid).slice(0, 10);
+            const list = $('customer-history-list');
+            if (!myTx.length) {
+                list.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Aún no tienes movimientos registrados.</p>`;
+                return;
+            }
+            list.innerHTML = myTx.map(t => {
+                const dateStr = t.createdAt
+                    ? new Date(t.createdAt).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                    : '';
+                const isRedeem = Number(t.points) < 0;
+                return `
+                    <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0">
+                        <div>
+                            <p class="text-sm font-medium text-charcoal-900">${t.note || 'Puntos asignados en barra'}</p>
+                            <p class="text-[11px] text-slate-400">${dateStr}</p>
+                        </div>
+                        <span class="text-sm font-bold ${isRedeem ? 'text-amber-600' : 'text-emerald-600'}">${isRedeem ? t.points : '+' + t.points} pts</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Admin View
+        function renderAdminView() {
+            renderAdminRedemptions();
+            // Tiers preview
+            $('admin-tiers-list').innerHTML = DEFAULT_TIERS.map(t => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <p class="text-xs font-bold text-amber-600 uppercase">${t.name}</p>
+                    <p class="text-lg font-extrabold text-charcoal-900 mt-0.5">${t.points} pts</p>
+                    <p class="text-xs text-slate-500 mt-1">${t.benefit}</p>
+                </div>
+            `).join('');
+
+            // Customers table
+            const tbody = $('customers-table-body');
+            $('customers-count').textContent = `${allUsers.length} cliente${allUsers.length === 1 ? '' : 's'}`;
+            const sorted = [...allUsers].sort((a, b) => (b.points || 0) - (a.points || 0));
+
+            tbody.innerHTML = sorted.map(u => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 pr-2">
+                        <p class="font-semibold text-charcoal-900 text-sm">${u.name || 'Sin nombre'}</p>
+                        <p class="text-xs text-slate-400">${u.email || ''}</p>
+                    </td>
+                    <td class="py-3 text-right font-bold text-charcoal-900">${u.points || 0}</td>
+                    <td class="py-3 text-right pl-2">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button data-select-uid="${u.uid}" class="select-customer-btn px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition">
+                                Sumar
+                            </button>
+                            ${u.uid !== currentUser?.uid
+                                ? `<button data-delete-uid="${u.uid}" title="Eliminar y cancelar tarjeta" class="delete-customer-btn px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">Eliminar</button>`
+                                : ''
+                            }
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.querySelectorAll('.select-customer-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const uid = btn.getAttribute('data-select-uid');
+                    const user = allUsers.find(u => u.uid === uid);
+                    if (user) selectCustomerForPoints(user);
+                });
+            });
+
+            document.querySelectorAll('.delete-customer-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const uid = btn.getAttribute('data-delete-uid');
+                    const user = allUsers.find(u => u.uid === uid);
+                    if (user) openDeleteCustomerModal(user);
+                });
+            });
+
+            renderStaffList();
+        }
+
+        function openDeleteCustomerModal(user) {
+            pendingDeleteCustomer = user;
+            $('delete-cust-name').textContent = user.name || user.email || 'este cliente';
+            $('delete-customer-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeDeleteCustomerModal() {
+            pendingDeleteCustomer = null;
+            $('delete-customer-modal').classList.add('hidden');
+        }
+
+        $('btn-cancel-delete').addEventListener('click', closeDeleteCustomerModal);
+
+        $('btn-confirm-delete').addEventListener('click', async () => {
+            if (!pendingDeleteCustomer) return;
+            const target = pendingDeleteCustomer;
+            try {
+                if (useLocalFallback || !db) {
+                    const localUsers = getLocalArray(LS_USERS_KEY).filter(u => u.uid !== target.uid);
+                    setLocalArray(LS_USERS_KEY, localUsers);
+                    loadFromLocalFallback();
+                } else {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', target.uid));
+                }
+
+                if (selectedCustomer && selectedCustomer.uid === target.uid) {
+                    selectedCustomer = null;
+                    $('selected-customer-box').classList.add('hidden');
+                }
+                closeDeleteCustomerModal();
+                showToast(`Cliente eliminado y tarjeta QR cancelada: ${target.name || target.email}`, 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo eliminar al cliente.', 'error');
+            }
+        });
+
+        function renderAdminRedemptions() {
+            const list = $('admin-redemptions-list');
+            const badge = $('pending-redemptions-badge');
+            const pendingCount = allRedemptions.filter(r => r.status === 'pendiente').length;
+            badge.textContent = `${pendingCount} pendiente${pendingCount === 1 ? '' : 's'}`;
+            badge.className = pendingCount > 0
+                ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500 text-charcoal-950'
+                : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500';
+
+            if (!allRedemptions.length) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Sin solicitudes de canje por el momento.</p>`;
+                return;
+            }
+
+            list.innerHTML = allRedemptions.slice(0, 15).map(r => {
+                const isPending = r.status === 'pendiente';
+                const timeStr = r.createdAt
+                    ? new Date(r.createdAt).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                    : '';
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border ${isPending ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-100'}">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-charcoal-900 text-amber-400">${r.folio}</span>
+                                <span class="text-sm font-bold text-charcoal-900">${r.customerName}</span>
+                                <span class="text-xs text-slate-500">• ${r.tierName} (-${r.pointsCost} pts)</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">${r.benefit}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${timeStr} • Código confirmado: ${r.codeConfirmed}</p>
+                        </div>
+                        ${isPending
+                            ? `<button data-mark-delivered="${r.id}" class="mark-delivered-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shrink-0">Marcar entregado</button>`
+                            : `<span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full shrink-0">Entregado</span>`
+                        }
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.mark-delivered-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.markDelivered;
+                    try {
+                        if (useLocalFallback || !db) {
+                            const localRedeem = getLocalArray(LS_REDEEM_KEY);
+                            const idx = localRedeem.findIndex(r => r.id === id);
+                            if (idx !== -1) {
+                                localRedeem[idx].status = 'entregado';
+                                setLocalArray(LS_REDEEM_KEY, localRedeem);
+                            }
+                            loadFromLocalFallback();
+                        } else {
+                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'redemptions', id), { status: 'entregado' });
+                        }
+                        showToast('Canje marcado como entregado.', 'success');
+                    } catch (err) {
+                        showToast('Error al actualizar el estado del canje.', 'error');
+                    }
+                });
+            });
+        }
+
+        function renderStaffList() {
+            const container = $('staff-list');
+            if (!authorizedStaffEmails.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400">No hay correos de staff adicionales autorizados.</p>`;
+                return;
+            }
+            container.innerHTML = authorizedStaffEmails.map(s => `
+                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-sm font-medium text-charcoal-900">${s.email}</span>
+                    <button data-remove-staff="${s.id}" class="remove-staff-btn text-xs text-red-600 hover:text-red-700 font-semibold">
+                        Quitar
+                    </button>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.remove-staff-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'staff', btn.dataset.removeStaff));
+                        showToast('Staff removido de la lista.', 'info');
+                    } catch (err) {
+                        showToast('Error al quitar staff.', 'error');
+                    }
+                });
+            });
+        }
+
+        // Add Authorized Staff
+        $('staff-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = $('staff-email-input').value.trim().toLowerCase();
+            if (!email) return;
+            try {
+                await addDoc(STAFF_COL, {
+                    email,
+                    addedBy: currentUser.email,
+                    createdAt: Date.now()
+                });
+                $('staff-email-input').value = '';
+                showToast(`Correo autorizado: ${email}`, 'success');
+            } catch (err) {
+                showToast('Error al autorizar staff.', 'error');
+            }
+        });
+
+        // Select Customer for Point Assignment
+        function selectCustomerForPoints(user) {
+            selectedCustomer = user;
+            $('sel-cust-name').textContent = user.name || 'Cliente';
+            $('sel-cust-email').textContent = user.email || '';
+            $('sel-cust-points').textContent = user.points || 0;
+            $('selected-customer-box').classList.remove('hidden');
+            $('selected-customer-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        $('btn-clear-selected').addEventListener('click', () => {
+            selectedCustomer = null;
+            $('selected-customer-box').classList.add('hidden');
+        });
+
+        // Preset buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                $('admin-points-input').value = btn.dataset.pts;
+            });
+        });
+
+        // Manual search
+        $('btn-admin-search').addEventListener('click', () => {
+            const q = $('admin-search-input').value.trim().toLowerCase();
+            if (!q) return;
+            const found = allUsers.find(u =>
+                (u.uid || '').toLowerCase() === q ||
+                (u.email || '').toLowerCase() === q ||
+                (u.uid || '').toLowerCase().startsWith(q)
+            );
+            if (!found) {
+                showToast('No se encontró ningún cliente con ese correo o ID.', 'error');
+                return;
+            }
+            selectCustomerForPoints(found);
+        });
+
+        // Add Points
+        $('btn-add-points').addEventListener('click', async () => {
+            if (!selectedCustomer) return;
+            const ptsToAdd = parseInt($('admin-points-input').value, 10);
+            const note = $('admin-note-input').value.trim() || 'Compra en barra';
+
+            if (isNaN(ptsToAdd) || ptsToAdd <= 0) {
+                showToast('Ingresa una cantidad válida de puntos.', 'error');
+                return;
+            }
+
+            try {
+                if (useLocalFallback) {
+                    const localUsers = getLocalArray(LS_USERS_KEY);
+                    const idx = localUsers.findIndex(u => u.uid === selectedCustomer.uid);
+                    const newTotal = Number(selectedCustomer.points || 0) + ptsToAdd;
+                    if (idx !== -1) { localUsers[idx].points = newTotal; setLocalArray(LS_USERS_KEY, localUsers); }
+                    const localTx = getLocalArray(LS_TX_KEY);
+                    localTx.push({
+                        id: 'tx_' + Date.now(),
+                        customerUid: selectedCustomer.uid,
+                        customerName: selectedCustomer.name,
+                        points: ptsToAdd,
+                        note,
+                        assignedBy: currentUser.email,
+                        createdAt: Date.now()
+                    });
+                    setLocalArray(LS_TX_KEY, localTx);
+                    loadFromLocalFallback();
+                    showToast(`¡+${ptsToAdd} pts sumados a ${selectedCustomer.name}!`, 'success');
+                    $('admin-note-input').value = '';
+                    selectedCustomer.points = newTotal;
+                    $('sel-cust-points').textContent = newTotal;
+                    return;
+                }
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', selectedCustomer.uid);
+                const newTotal = Number(selectedCustomer.points || 0) + ptsToAdd;
+                await updateDoc(userRef, { points: newTotal });
+
+                await addDoc(TX_COL, {
+                    customerUid: selectedCustomer.uid,
+                    customerName: selectedCustomer.name,
+                    points: ptsToAdd,
+                    note,
+                    assignedBy: currentUser.email,
+                    createdAt: Date.now()
+                });
+
+                showToast(`¡+${ptsToAdd} pts sumados a ${selectedCustomer.name}!`, 'success');
+                $('admin-note-input').value = '';
+                selectedCustomer.points = newTotal;
+                $('sel-cust-points').textContent = newTotal;
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudieron sumar los puntos.', 'error');
+            }
+        });
+
+        // QR Camera Scanner Logic
+        $('btn-toggle-scanner').addEventListener('click', () => {
+            if (isScannerRunning) {
+                stopScanner();
+            } else {
+                startScanner();
+            }
+        });
+
+        function startScanner() {
+            $('scanner-container').classList.remove('hidden');
+            $('scanner-btn-text').textContent = 'Cerrar Cámara';
+            isScannerRunning = true;
+
+            if (!html5QrScanner) {
+                html5QrScanner = new Html5Qrcode('qr-reader');
+            }
+
+            html5QrScanner.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
+                    const scannedId = decodedText.trim();
+                    const found = allUsers.find(u => u.uid === scannedId);
+                    if (found) {
+                        selectCustomerForPoints(found);
+                        showToast(`Cliente detectado: ${found.name}`, 'success');
+                        stopScanner();
+                    } else {
+                        showToast('Código QR no reconocido en el sistema.', 'error');
+                    }
+                },
+                () => {}
+            ).catch((err) => {
+                console.error('Camera error:', err);
+                showToast('No se pudo acceder a la cámara. Usa la búsqueda manual.', 'error');
+                stopScanner();
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrScanner && isScannerRunning) {
+                html5QrScanner.stop().catch(() => {});
+            }
+            isScannerRunning = false;
+            $('scanner-container').classList.add('hidden');
+            $('scanner-btn-text').textContent = 'Abrir Cámara';
+        }
+    </script>
+</body>
+</html>
